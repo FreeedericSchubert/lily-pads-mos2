@@ -22,7 +22,7 @@ from scipy import ndimage as ndi
 from scipy.stats import chi2 as chi2_dist
 from skimage.feature import peak_local_max
 from common import load_group, zmap, robust_sigma, HERE, DEFECT_SIGMA_NM
-from track import shift_stack, blob_aspect, Z_DET, MIN_WINDOWS, MAX_ASPECT, MIN_SEP_NM, WIN
+from track import shift_stack, blob_aspect, merge_same_blob, Z_DET, MIN_WINDOWS, MAX_ASPECT, MIN_SEP_NM, WIN
 from spectro import FAR_R
 
 SIGMAS = (0.5, 0.8, 1.2, 1.6)        # nm
@@ -34,7 +34,7 @@ FWD = (1.0, 2.0)                     # V; forward-bias band for the profiles
 res = lambda *p: os.path.join(HERE, "results", *p)
 
 
-def detect(Zal, bias, px, z_det=Z_DET, win=WIN, sel=None):
+def detect(Zal, bias, px, z_det=Z_DET, win=WIN, sel=None, merge=True):
     """The detection of track.py on aligned z-maps; returns the accepted peak positions."""
     idx = np.arange(len(bias)) if sel is None else np.where(sel)[0]
     absZ, b = np.abs(Zal[idx]), bias[idx]
@@ -49,6 +49,8 @@ def detect(Zal, bias, px, z_det=Z_DET, win=WIN, sel=None):
     thr = np.nanmedian(score) + z_det * robust_sigma(score[np.isfinite(score)])
     cand = peak_local_max(np.nan_to_num(score, nan=0), min_distance=int(MIN_SEP_NM / px),
                           threshold_abs=thr, exclude_border=int(0.5 / px))
+    if merge:
+        cand = merge_same_blob(score, cand)
     keep = [c for c in cand if (wm[:, c[0], c[1]] > thr).sum() >= MIN_WINDOWS
             and blob_aspect(score, c, 0.5 * score[tuple(c)]) <= MAX_ASPECT]
     margin = [float(score[tuple(c)] / thr) for c in BASE]          # baseline defects: score / threshold
@@ -83,7 +85,9 @@ def robustness():
     for s in SIGMAS:
         Zal = shift_stack(np.array([zmap(c, px, s) for c in d["cur"]]), sh)
         for zd, w in itertools.product(ZDETS, WINS):
-            out.append(dict(kind="parameters", sigma_nm=s, z_det=zd, win=w, **compare(detect(Zal, bias, px, zd, w), base, radii, px)))
+            raw = compare(detect(Zal, bias, px, zd, w, merge=False), base, radii, px)
+            out.append(dict(kind="parameters", sigma_nm=s, z_det=zd, win=w, **compare(detect(Zal, bias, px, zd, w), base, radii, px),
+                            exact_without_merge=bool(raw["recovered"] == len(base) and raw["extra"] == 0)))
         if s == DEFECT_SIGMA_NM:
             for name, sel in (("down sweep only (DS1)", d["ds"] == 1), ("up sweep only (DS2)", d["ds"] == 2),
                               ("negative bias only", bias < -0.05), ("positive bias only", bias > 0.05),
@@ -94,6 +98,11 @@ def robustness():
     par = [o for o in out if o["kind"] == "parameters"]
     ok = [o for o in par if o["recovered"] == len(base) and o["extra"] == 0]
     summ = dict(n_parameter_sets=len(par), exactly_the_two_defects=len(ok),
+                exactly_the_two_defects_without_merge=sum(o["exact_without_merge"] for o in par),
+                exactly_two_at_threshold_le_6=sum(o in ok for o in par if o["z_det"] <= 6),
+                n_sets_threshold_le_6=sum(o["z_det"] <= 6 for o in par),
+                sets_with_peak_on_halo=sum(o["extra_on_halo"] > 0 for o in par),
+                sets_with_peak_elsewhere=sum(o["extra_elsewhere"] > 0 for o in par),
                 both_recovered=sum(o["recovered"] == len(base) for o in par),
                 both_recovered_nothing_elsewhere=sum(o["recovered"] == len(base) and o["extra_elsewhere"] == 0 for o in par),
                 D0_always_found=all(o["score_over_threshold"][0] > 1 for o in par),

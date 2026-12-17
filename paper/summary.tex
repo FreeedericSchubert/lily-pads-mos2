@@ -90,7 +90,7 @@ rest, and compared. This cross-validation fixes the stiffness of the prior and g
 
 \begin{figure}[!b]
 \centering
-\includegraphics[width=0.74\linewidth]{summary_fig.pdf}
+\includegraphics[width=0.70\linewidth]{summary_fig.pdf}
 \caption{\textbf{(a)}~Detection score of area A: for every pixel the largest mean $|z|$ over sliding bias windows;
 circles: half-width radii. \textbf{(b)}~Drift with its $\pm3\sigma$ band. \textbf{(c)}~I--V of defect D0
 and its annulus background (mean of about four scans per bias). \textbf{(d)}~$\ln(\Idef/\Ibg)$ formed scan by scan,
@@ -109,7 +109,7 @@ whatever its sign. Peaks must exceed the median by six robust standard deviation
 radii of \qty{3.0}{\nano\metre} and \qty{2.4}{\nano\metre} (Fig.~\ref{f:main}a). Area B is filled by a single
 defect; a Gaussian fit per bias window takes over there and gives the same half-width, \qty{3.0}{\nano\metre}. \textbf{Robustness.} Over 48 settings (smoothing \qtyrange{0.5}{1.6}{\nano\metre}, threshold 4 to 12,
 window 2 to 8 frames) D0 is always found; D1, the weaker one, at every threshold up to 6 and in half of the settings
-above. False peaks occur only at threshold 4; the finest smoothing counts D0 twice. One sweep alone, or one bias
+above. False peaks occur only at threshold 4; with the finest smoothing a position can be off by a radius. One sweep alone, or one bias
 polarity alone, returns the same two defects.
 Each defect is then followed through all frames at its drift-predicted position. Every bias carries flags: \emph{hidden} ($|z|<3$), \emph{position not confirmed},
 \emph{outside frame}, and \emph{contrast below twice its error}.
@@ -136,7 +136,9 @@ D1, against far field & $+16\pm1\,\%$  & $-35\pm10\,\%$ & $-69\pm1\,\%$ & $-48\p
 \end{center}
 
 \textbf{Three bias regimes.} (i)~\emph{Forward bias, \qtyrange{+0.5}{+2}{\volt}:} the defect carries less current; its
-I--V is shifted to higher bias, by \qty{0.19}{\volt} (D0) and \qty{0.30}{\volt} (D1) at the core. (ii)~\emph{Plateau, \qtyrange{-1.5}{-0.8}{\volt}:} defect and background agree
+I--V is shifted to higher bias, by \qty{0.19}{\volt} (D0) and \qty{0.30}{\volt} (D1) at the core. Read as a
+diode, defect and background have the same ideality factor (6 to 10, set by the tip); the defect only lowers the
+prefactor, an apparent barrier higher by \qtyrange{13}{29}{\milli\electronvolt}. (ii)~\emph{Plateau, \qtyrange{-1.5}{-0.8}{\volt}:} defect and background agree
 within \qty{0.6}{\percent} at about \qty{-30}{\pico\ampere}. A current that is the same everywhere is not set by the
 contact under the tip, so ``hidden'' in this range says nothing about the defect. (iii)~\emph{Strong reverse bias,
 below \qty{-1.7}{\volt}:} the only range in which the defect carries more current, with an excess normalised

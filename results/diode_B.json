@@ -1,0 +1,116 @@
+[
+ {
+  "defect": "D0",
+  "T_K": 295,
+  "fit_window_V": [
+   0.3,
+   1.9
+  ],
+  "exp_window_V": [
+   0.5,
+   1.2
+  ],
+  "sweeps": {
+   "DS3": {
+    "defect": {
+     "n": [
+      8.15,
+      0.12
+     ],
+     "I0_fA": [
+      399.63,
+      24.17
+     ],
+     "Rs_MOhm": [
+      83.1,
+      14.5
+     ],
+     "rms_V": 0.035
+    },
+    "annulus": {
+     "n": [
+      7.64,
+      0.22
+     ],
+     "I0_fA": [
+      526.04,
+      59.75
+     ],
+     "Rs_MOhm": [
+      118.9,
+      25.6
+     ],
+     "rms_V": 0.02
+    }
+   },
+   "DS4": {
+    "defect": {
+     "n": [
+      7.35,
+      0.23
+     ],
+     "I0_fA": [
+      70.51,
+      11.77
+     ],
+     "Rs_MOhm": [
+      45.9,
+      48.9
+     ],
+     "rms_V": 0.033
+    },
+    "annulus": {
+     "n": [
+      7.23,
+      0.34
+     ],
+     "I0_fA": [
+      97.84,
+      22.99
+     ],
+     "Rs_MOhm": [
+      59.2,
+      52.2
+     ],
+     "rms_V": 0.029
+    }
+   }
+  },
+  "ratio": {
+   "annulus": {
+    "dPhi_meV": [
+     12.1,
+     0.2
+    ],
+    "dPhi_meV_other_windows": {
+     "0.5-0.9 V": 10.4,
+     "0.8-1.2 V": 14.0,
+     "0.5-1.5 V": 12.2
+    },
+    "d_inv_n": [
+     -0.0115,
+     0.0007
+    ],
+    "scatter_lnrho": 0.139,
+    "n_bg_mean": 7.43,
+    "equivalent_bias_shift_V": 0.09
+   }
+  },
+  "Rs_ratio_defect_over_bg": {
+   "DS3": {
+    "annulus": 0.7
+   },
+   "DS4": {
+    "annulus": 0.78
+   }
+  },
+  "n_difference_defect_minus_bg": {
+   "DS3": {
+    "annulus": 0.52
+   },
+   "DS4": {
+    "annulus": 0.13
+   }
+  }
+ }
+]

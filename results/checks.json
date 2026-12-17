@@ -1,34 +1,26 @@
 {
  "robustness": {
   "n_parameter_sets": 48,
-  "exactly_the_two_defects": 20,
-  "both_recovered": 36,
-  "both_recovered_nothing_elsewhere": 33,
+  "exactly_the_two_defects": 29,
+  "exactly_the_two_defects_without_merge": 20,
+  "exactly_two_at_threshold_le_6": 19,
+  "n_sets_threshold_le_6": 24,
+  "sets_with_peak_on_halo": 4,
+  "sets_with_peak_elsewhere": 3,
+  "both_recovered": 32,
+  "both_recovered_nothing_elsewhere": 29,
   "D0_always_found": true,
   "D1_min_score_over_threshold": 0.62,
-  "max_offset_nm": 2.04,
+  "max_offset_nm": 2.71,
   "failures": [
    {
     "sigma_nm": 0.5,
     "z_det": 4.0,
-    "win": 2,
+    "win": 4,
     "n": 3,
     "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     5.04,
-     1.83
-    ]
-   },
-   {
-    "sigma_nm": 0.5,
-    "z_det": 4.0,
-    "win": 4,
-    "n": 5,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 2,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 1,
     "score_over_threshold": [
      5.53,
      2.52
@@ -38,8 +30,8 @@
     "sigma_nm": 0.5,
     "z_det": 4.0,
     "win": 8,
-    "n": 3,
-    "recovered": 2,
+    "n": 2,
+    "recovered": 1,
     "extra_on_halo": 1,
     "extra_elsewhere": 0,
     "score_over_threshold": [
@@ -50,35 +42,9 @@
    {
     "sigma_nm": 0.5,
     "z_det": 6.0,
-    "win": 2,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     3.67,
-     1.33
-    ]
-   },
-   {
-    "sigma_nm": 0.5,
-    "z_det": 6.0,
-    "win": 4,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     4.05,
-     1.84
-    ]
-   },
-   {
-    "sigma_nm": 0.5,
-    "z_det": 6.0,
     "win": 8,
-    "n": 3,
-    "recovered": 2,
+    "n": 2,
+    "recovered": 1,
     "extra_on_halo": 1,
     "extra_elsewhere": 0,
     "score_over_threshold": [
@@ -90,9 +56,9 @@
     "sigma_nm": 0.5,
     "z_det": 8.0,
     "win": 2,
-    "n": 2,
+    "n": 1,
     "recovered": 1,
-    "extra_on_halo": 1,
+    "extra_on_halo": 0,
     "extra_elsewhere": 0,
     "score_over_threshold": [
      2.88,
@@ -102,22 +68,9 @@
    {
     "sigma_nm": 0.5,
     "z_det": 8.0,
-    "win": 4,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     3.2,
-     1.45
-    ]
-   },
-   {
-    "sigma_nm": 0.5,
-    "z_det": 8.0,
     "win": 8,
-    "n": 3,
-    "recovered": 2,
+    "n": 2,
+    "recovered": 1,
     "extra_on_halo": 1,
     "extra_elsewhere": 0,
     "score_over_threshold": [
@@ -129,9 +82,9 @@
     "sigma_nm": 0.5,
     "z_det": 12.0,
     "win": 2,
-    "n": 2,
+    "n": 1,
     "recovered": 1,
-    "extra_on_halo": 1,
+    "extra_on_halo": 0,
     "extra_elsewhere": 0,
     "score_over_threshold": [
      2.02,
@@ -141,22 +94,9 @@
    {
     "sigma_nm": 0.5,
     "z_det": 12.0,
-    "win": 4,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     2.25,
-     1.02
-    ]
-   },
-   {
-    "sigma_nm": 0.5,
-    "z_det": 12.0,
     "win": 8,
-    "n": 3,
-    "recovered": 2,
+    "n": 2,
+    "recovered": 1,
     "extra_on_halo": 1,
     "extra_elsewhere": 0,
     "score_over_threshold": [
@@ -168,39 +108,13 @@
     "sigma_nm": 0.8,
     "z_det": 4.0,
     "win": 4,
-    "n": 4,
+    "n": 3,
     "recovered": 2,
     "extra_on_halo": 0,
-    "extra_elsewhere": 2,
+    "extra_elsewhere": 1,
     "score_over_threshold": [
      5.39,
      2.26
-    ]
-   },
-   {
-    "sigma_nm": 0.8,
-    "z_det": 4.0,
-    "win": 8,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     5.88,
-     2.91
-    ]
-   },
-   {
-    "sigma_nm": 0.8,
-    "z_det": 6.0,
-    "win": 8,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     4.35,
-     2.16
     ]
    },
    {
@@ -214,19 +128,6 @@
     "score_over_threshold": [
      2.71,
      0.96
-    ]
-   },
-   {
-    "sigma_nm": 0.8,
-    "z_det": 8.0,
-    "win": 8,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     3.46,
-     1.71
     ]
    },
    {
@@ -256,26 +157,13 @@
     ]
    },
    {
-    "sigma_nm": 0.8,
-    "z_det": 12.0,
-    "win": 8,
-    "n": 3,
-    "recovered": 2,
-    "extra_on_halo": 1,
-    "extra_elsewhere": 0,
-    "score_over_threshold": [
-     2.45,
-     1.21
-    ]
-   },
-   {
     "sigma_nm": 1.2,
     "z_det": 4.0,
     "win": 4,
-    "n": 4,
+    "n": 3,
     "recovered": 2,
     "extra_on_halo": 0,
-    "extra_elsewhere": 2,
+    "extra_elsewhere": 1,
     "score_over_threshold": [
      4.72,
      1.93
@@ -391,10 +279,10 @@
    {
     "subset": "up sweep only (DS2)",
     "n_frames": 82,
-    "n": 3,
+    "n": 2,
     "recovered": 2,
-    "extra": 1,
-    "extra_on_halo": 1,
+    "extra": 0,
+    "extra_on_halo": 0,
     "extra_elsewhere": 0,
     "score_over_threshold": [
      5.06,

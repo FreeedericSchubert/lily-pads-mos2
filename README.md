@@ -1,6 +1,33 @@
-# 1.24 Defect states in MoS₂ by C-AFM — drift correction, defect tracking, I–V
+# Defect states in MoS₂ by C-AFM: drift correction, defect tracking, I–V
 
-*Draft, AI-assisted (Claude). Numbers are from the current pipeline run; check before use.*
+ML for Microscopy Hackathon 3, challenge 1.24 (data: K. Sutherland, UC Merced).
+*AI-assisted (Claude); numbers come from the files in `results/`.*
+
+**Summary (2 pages): [paper/summary.pdf](paper/summary.pdf)** · run everything: `./run_all.sh`
+
+![summary figure](paper/summary_fig.png)
+
+## What this does
+From 327 raw conductive-AFM current maps (sample bias −2 … +2 V, two areas) to an I–V curve with
+error bars for every defect and its background, without prior defect positions or biases.
+
+| step | result |
+|---|---|
+| Drift | 6 nm over 52 min, known to ≤ 0.23 nm (1σ) in every frame, including 65 frames with no visible feature; error calibrated by cross-validation (panel b) |
+| Detection | exactly two defects in the 86 nm area, one in the 10 nm area; found again by unsupervised clustering of pixel spectra (panels a, e) |
+| I–V contrast | defect/background ratio formed per scan, independent of tip changes (panel d) |
+| Forward bias | defect carries 35–69 % less current than the undisturbed surface; apparent barrier 13–29 meV higher, same ideality |
+| Plateau, −1.5 … −0.8 V | no contrast at all; defects flagged as hidden |
+| Below −1.7 V | the only range with more current at the defect: candidate for defect-assisted conduction |
+| Halo | each defect disturbs the current out to 10–16 nm, five times its visible radius |
+| Transfer | alignment and pixel clustering reproduce published curves on a public KPFM gate-bias series (panel f) |
+
+**Not claimed:** an in-gap state (the excess below −1.7 V lies at the edge of the sweep), a defect
+type or classifier (three defects), or that the defect of the small area is one of the other two.
+
+**Where to look:** per-defect numbers in `results/defects_*.json` and `results/spectro_*.json`,
+figures in `figs/`, checks of robustness in `results/checks.json`. The sections below give the
+method and every number in detail.
 
 ## Data
 Public challenge data (UC Merced, Box link in the challenge README): 327 Igor `.ibw` files,
@@ -36,6 +63,7 @@ python track.py A ; python track.py B
 python spectro.py A ; python spectro.py B   # dI/dV, normalised conductance, pixel-spectrum map
 python spectro.py A far                     # same, background = far field instead of annulus
 python checks.py                            # robustness of the detection, B vs A, halo of B
+python diode.py A ; python diode.py B       # diode reading of the forward-bias I-V
 python paper/summary_fig.py                 # figure of the 2-page summary (paper/summary.tex)
 ```
 
@@ -62,7 +90,8 @@ python paper/summary_fig.py                 # figure of the 2-page summary (pape
    Gaussian σ = 0.8 nm, divided by the noise of the same filter on (trace − retrace)/2), aligned.
    Score = max over sliding bias windows (2 biases × 2 scans) of mean |z|, so a defect visible in
    any bias range counts. Defects = score peaks above median + 6 robust σ of the score map, seen in
-   ≥ 2 windows, compact (aspect ≤ 2.5). No prior positions or biases.
+   ≥ 2 windows, compact (aspect ≤ 2.5); peaks with no saddle between them count as one defect.
+   No prior positions or biases.
 3. **Tracking + I–V** — per frame the drift-predicted position; where the defect is visible,
    the local extremum confirms it. Defect current = mean in a disk of the measured half-width radius,
    background = annulus 1.5–2.5 r (other defects masked), trace and retrace separately.
@@ -194,22 +223,59 @@ is in terms of ρ = I_def/I_bg (ρ > 1: more current at the defect, for either p
   D1 is stronger at forward bias but weaker at −2 V. Same bias pattern, different strength; with
   three defects no classifier is trained.
 
+## Diode reading of the forward bias (`diode.py`; figs/diode_*.png, results/diode_*.json)
+What does the 0.1–0.3 V bias shift mean physically? Model: a diode with series resistance,
+V = n·kT/q·ln(I/I₀) + R_s·I, fitted per sweep to defect, annulus and far field (+0.3 … +1.9 V;
++2.0 V left out, the first scans of the series lie below the 1.9 V current). T = 295 K assumed.
+- **The absolute parameters belong to the tip, not to the sample.** Ideality n = 6.0–6.4 in the
+  down sweep and 9.9–10.5 in the up sweep of area A (7.2–8.2 in B). R_s = 83–123 MΩ in the down
+  sweep; in the up sweep the fit returns a negative R_s, i.e. the model does not describe that
+  curve. We therefore do not report n, I₀ or R_s as results.
+- **What survives is the comparison within a sweep.** Defect and background have the same ideality
+  (difference ≤ 0.2 in A), so the defect does not change the shape of the curve, only its
+  prefactor.
+- **Tip-independent version.** In the exponential range (+0.5 … +1.2 V) the per-scan ratio obeys
+  ln ρ = ln(I₀,def/I₀,bg) + (1/n_def − 1/n_bg)·qV/kT. A line fit gives the apparent barrier
+  difference ΔΦ = −kT·ln ρ and the ideality difference:
+
+  | defect | ΔΦ vs annulus | ΔΦ vs far field | Δ(1/n) vs annulus |
+  |---|---|---|---|
+  | A D0 | 12.7 meV (11.6–12.9) | 23.8 meV (21.8–25.1) | 0.0002 ± 0.0008 |
+  | A D1 | 21.0 meV (19.7–21.3) | 29.2 meV (27.4–29.9) | 0.0015 ± 0.0010 |
+  | B | 12.1 meV (10.4–14.0) | – | −0.0115 ± 0.0007 |
+
+  In brackets: range over three other fit windows (the statistical error is 0.2 meV; the window
+  dominates). ΔΦ scales with the assumed temperature.
+- **Reading.** The defect raises the apparent barrier by 13–29 meV, about kT. With n ≈ 6–10 only
+  1/n of the applied bias acts on the junction, so this small barrier appears as a bias shift of
+  n·ΔΦ = 0.10–0.24 V, in agreement with the shift measured directly above. B again matches D0
+  (12.1 vs 12.7 meV).
+- **Limits.** n ≫ 1 means the contact is far from an ideal thermionic diode, so ΔΦ is an
+  *apparent* barrier: a 40–70 % smaller effective contact area or carrier density at the defect
+  would give the same ratio. Against the far field the slope is not zero (Δ(1/n) = 0.005–0.008),
+  the halo and the current gradient enter there; in B the annulus partly leaves the frame.
+
 ## Checks (`checks.py`; figs/checks.png, results/checks.json)
 - **Robustness of the blind detection (area A).** Detection repeated for 48 parameter sets: smoothing
   0.5 / 0.8 / 1.2 / 1.6 nm × threshold 4 / 6 / 8 / 12 robust σ × window 2 / 4 / 8 frames.
-  - D0 is found in all 48. D1 is found in all 24 sets with a threshold of 4 or 6 σ, and in 12 of the
-    24 sets with 8 or 12 σ; it is the weaker defect, 1.3–2.5 times the threshold at 6 σ.
-  - Peaks away from both defects appear in 3 sets, all at the lowest threshold (4 σ).
-  - In 16 sets (all with 0.5 nm smoothing, and 0.8 nm with the 8-frame window) D0 gives a second
-    peak on its own halo, more than one radius from the centre. It is the same defect counted twice;
-    the pipeline does not merge such peaks.
-  - Exactly D0 and D1 and nothing else: 20 of 48 sets, 14 of the 24 at 4–6 σ. The default (0.8 nm,
-    6 σ, 4 frames) is one of them. Positions move by at most 2.0 nm, less than one radius.
+  - Peaks with no saddle between them are merged into one defect (`merge_same_blob` in `track.py`:
+    the score between them stays above half the weaker peak). Without this, D0 was counted twice
+    in 16 sets, from a noisy second maximum on its own halo.
+  - **Exactly D0 and D1 and nothing else: 29 of 48 sets** (20 without the merge); 19 of the 24 sets
+    with a threshold of 4 or 6 σ. The default (0.8 nm, 6 σ, 4 frames) is one of them and its
+    results did not change.
+  - D0 is found in all 48. D1, the weaker defect (1.3–2.5 times the threshold at 6 σ), is lost in 12
+    of the 24 sets with a threshold of 8 or 12 σ.
+  - A false peak away from both defects appears in 3 sets, all at 4 σ with the 4-frame window.
+  - In 4 sets (0.5 nm smoothing with the 8-frame window) both defects are found once each, but one
+    is placed more than a radius from its default position: the merge kept the maximum on the
+    halo. Elsewhere positions move by at most 2.7 nm, less than one radius.
   - Subsets of the frames at the default parameters: down sweep only, up sweep only, negative bias
-    only, positive bias only, first scan of each bias, |V| ≤ 1 V. Both defects are found in all six;
-    one (up sweep only) has the second peak on D0's halo.
-  - Reading: the two defects do not depend on the bias range or the sweep used. The count does depend
-    on the threshold (D1 drops out above 6 σ) and on the smoothing (D0 splits below 0.8 nm).
+    only, positive bias only, first scan of each bias, |V| ≤ 1 V. All six give exactly the two
+    defects.
+  - Reading: the two defects do not depend on the bias range or the sweep used. The count depends
+    on the threshold (D1 drops out above 6 σ, false peaks appear at 4 σ); with the finest smoothing
+    the position becomes unreliable.
 - **Is B's defect one of A's?** Same test as D0 vs D1, on ln ρ(V) against the annulus.
   B vs D0: correlation 0.96, scale 1.07, χ² = 48 for 30 biases (p = 0.02 for identical curves).
   B vs D1: scale 0.63, identical curves rejected (χ² = 230, p ≈ 10⁻³³), scaled p = 0.01.
@@ -257,7 +323,6 @@ python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/Sample
   bias by up to 0.4 V in the second block of files (the authors apply a shift there).
 
 ## Open
-- Merge second peaks that lie on the halo of a stronger defect (see Checks, robustness).
 - Extend the sweep below −2 V to see whether the excess at ≲ −1.7 V is a peak or an onset.
 - A ~1.5 px step in the drift at the DS1→DS2 boundary (frame 80) is taken as real (absolute
   matches on both sides agree); the smoothness prior is not cut there.

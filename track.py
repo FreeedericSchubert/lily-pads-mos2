@@ -6,7 +6,8 @@
 2. Detection score per pixel = max over sliding bias windows (4 frames = 2 biases x 2
    scans) of mean |z|. A defect visible in any bias range scores high there; pure noise
    gives ~0.8. Candidates: peaks with score > Z_DET, seen in >= MIN_WINDOWS windows
-   (persistence) and compact (not a scan-line streak).
+   (persistence) and compact (not a scan-line streak). Peaks without a saddle between
+   them (score stays above SADDLE x the weaker peak) are one defect and are merged.
 3. Per defect and frame: visibility z at the drift-predicted centre; where visible, local
    refinement of the position (tracking check); current in a disk (defect) and an annulus
    (local background, other defects masked), trace and retrace separately.
@@ -32,6 +33,7 @@ MAX_ASPECT = 2.5   # compactness: longer/shorter axis of the score blob
 Z_VIS = 3.0        # per-frame visibility threshold
 MIN_SEP_NM = 2.0
 WIN = 4            # frames per detection window
+SADDLE = 0.5       # two peaks are one defect unless the score dips below this fraction of the weaker one between them
 N_NULL = 300       # random positions drawn for the spatial null of the I-V contrast
 I_BG_MIN = 5e-12   # A; relative contrast only where |I_bg| exceeds this
 N_NULL_USE = 40    # defect-free positions used per frame
@@ -59,6 +61,26 @@ def blob_aspect(score, c, thr):
         return 1.0
     ev = np.linalg.eigvalsh(np.cov(yx.T))
     return float(np.sqrt(ev[1] / max(ev[0], 1e-6)))
+
+
+def merge_same_blob(score, cand, frac=SADDLE):
+    """Keep one peak per defect. A weaker peak is dropped if, on the straight line to a stronger
+    kept peak, the score never falls below frac x its own score: no saddle between them, so it is
+    a shoulder of the same blob (a noisy maximum on the halo), not a second defect."""
+    sc = np.nan_to_num(score, nan=0.0)
+    order = sorted(range(len(cand)), key=lambda i: -sc[tuple(cand[i])])
+    kept = []
+    for i in order:
+        c = cand[i]
+        same = False
+        for j in kept:
+            n = int(np.ceil(np.hypot(*(cand[j] - c)))) + 1
+            line = ndi.map_coordinates(sc, [np.linspace(c[0], cand[j][0], n), np.linspace(c[1], cand[j][1], n)], order=1)
+            if line.min() >= frac * sc[tuple(c)]:
+                same = True; break
+        if not same:
+            kept.append(i)
+    return cand[sorted(kept)] if len(kept) else cand[:0]
 
 
 def disk_annulus(img, c, r, others, yy, xx):
@@ -147,6 +169,10 @@ def main(g):
     thr = med + Z_DET * rs
     cand = peak_local_max(np.nan_to_num(score, nan=0), min_distance=int(MIN_SEP_NM / px),
                           threshold_abs=thr, exclude_border=int(0.5 / px))
+    n_raw = len(cand)
+    cand = merge_same_blob(score, cand)
+    if len(cand) < n_raw:
+        print(f"  merged {n_raw - len(cand)} shoulder peak(s) into a stronger defect")
     single, blob_fits = False, None
     if len(cand) == 0:
         # no peak stands out: one feature fills the field and there is no defect-free area
