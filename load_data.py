@@ -1,6 +1,6 @@
 """Pack the 1.24 MoS2 C-AFM scans into one npz per dataset.
 
-Output: cafm124/data/ds{N}.npz with
+Output: data/ds{N}.npz with
   cur   (n, 2, 256, 256) current, trace/retrace [A]
   hgt   (n, 2, 256, 256) height trace/retrace [m]
   bias  (n,) SurfaceVoltage [V]
@@ -13,7 +13,7 @@ import numpy as np
 from igor2 import binarywave as bw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.environ.get("MOS2_DATA", os.path.join(HERE, "..", "..", "external", "mos2_cafm"))
+SRC = os.environ.get("MOS2_DATA", os.path.join(HERE, "..", "external", "mos2_cafm"))
 OUT = os.path.join(HERE, "data")
 
 
