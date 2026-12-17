@@ -456,7 +456,7 @@
     "max": 0.23,
     "median": 0.0252,
     "n_frames_above_0p1nm": 21,
-    "max_drift_sigma_nm": 0.227
+    "max_drift_sigma_nm": 0.281
    },
    "cv_rms_nm": {
     "default": 0.121,

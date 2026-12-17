@@ -367,7 +367,7 @@ def main(g):
         for a in ax[k]:
             a.set_xlabel("sample bias [V]"); a.legend(fontsize=6)
         rnd = lambda m: [round(float(b), 1) for b in ub[m]]
-        dsig = np.sqrt(2) * dr["sigma"] * px if "sigma" in dr else np.full(n, np.nan)
+        dsig = np.sqrt(2) * dr["sigma_gap"] * px if "sigma_gap" in dr else np.full(n, np.nan)
         summary.append(dict(defect=f"D{k}", drift_sigma_nm=dict(median=round(float(np.median(dsig)), 3),
                                                                 max=round(float(np.max(dsig)), 3),
                                                                 as_fraction_of_radius=round(float(np.max(dsig) / (radii[k] * px)), 3)), current_offset_pA={f"DS{a}": round(v * 1e12, 1) for a, v in offsets.items()}, detection="blob fit (single feature fills field)" if single else "score-map peak", centre_px=pk[k].tolist(), radius_nm=round(float(radii[k] * px), 2),

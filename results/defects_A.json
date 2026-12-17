@@ -2,9 +2,9 @@
  {
   "defect": "D0",
   "drift_sigma_nm": {
-   "median": 0.11,
-   "max": 0.227,
-   "as_fraction_of_radius": 0.075
+   "median": 0.115,
+   "max": 0.281,
+   "as_fraction_of_radius": 0.093
   },
   "current_offset_pA": {
    "DS1": -20.8,
@@ -241,9 +241,9 @@
  {
   "defect": "D1",
   "drift_sigma_nm": {
-   "median": 0.11,
-   "max": 0.227,
-   "as_fraction_of_radius": 0.097
+   "median": 0.115,
+   "max": 0.281,
+   "as_fraction_of_radius": 0.12
   },
   "current_offset_pA": {
    "DS1": -20.8,

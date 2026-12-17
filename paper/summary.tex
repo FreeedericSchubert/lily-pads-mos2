@@ -61,8 +61,8 @@ drift with error bars, tip-independent I--V contrast, and where the defect reall
 the defects without being told where they are or at which bias they show, and returns an I--V curve with error
 bars for each defect and its background.
 \begin{itemize}
-\item \textbf{Alignment:} drift of \qty{6}{\nano\metre} over \qty{52}{\minute} is known to
-  $\le\qty{0.23}{\nano\metre}$ ($1\sigma$) in every frame, including 65 frames in which nothing is visible.
+\item \textbf{Alignment:} drift of \qty{6}{\nano\metre} over \qty{52}{\minute}, with an estimated error of
+  $\le\qty{0.28}{\nano\metre}$ ($1\sigma$), also for 65 frames in which nothing is visible.
 \item \textbf{Defects:} exactly two in the \qty{86}{\nano\metre} field, found again by an independent
   unsupervised method. Each disturbs the current out to \qtyrange{10}{16}{\nano\metre}, five times its apparent radius.
 \item \textbf{I--V:} at forward bias the defect carries \qtyrange{35}{69}{\percent} less current than the undisturbed
@@ -85,12 +85,12 @@ scaled by its own spread; this is blind to line offsets, line gain jumps and the
 
 Where nothing is visible the drift can only be interpolated. We calibrate the interpolation instead of assuming it: all matches touching a block of 20 frames are removed, predicted from the
 rest, and compared. This cross-validation fixes the stiffness of the prior and gives the error of a 20-frame gap,
-\qty{0.12}{\nano\metre} rms. The resulting $1\sigma$ band is at most \qty{0.23}{\nano\metre}, under
+\qty{0.12}{\nano\metre} rms. The resulting $1\sigma$ band is at most \qty{0.28}{\nano\metre}, about
 \qty{10}{\percent} of a defect radius (Fig.~\ref{f:main}b).
 
 \begin{figure}[!b]
 \centering
-\includegraphics[width=0.70\linewidth]{summary_fig.pdf}
+\includegraphics[width=0.62\linewidth]{summary_fig.pdf}
 \caption{\textbf{(a)}~Detection score of area A: for every pixel the largest mean $|z|$ over sliding bias windows;
 circles: half-width radii. \textbf{(b)}~Drift with its $\pm3\sigma$ band. \textbf{(c)}~I--V of defect D0
 and its annulus background (mean of about four scans per bias). \textbf{(d)}~$\ln(\Idef/\Ibg)$ formed scan by scan,
@@ -155,31 +155,29 @@ both: the annulus as the null test, the far field as the amplitude.
 \textbf{Unsupervised map.} Without using any position, we take the 41-bias $z$-spectrum of every pixel, reduce it
 by principal components (two hold \qty{92}{\percent}) and cluster with $k$-means, choosing $k$ by the silhouette.
 Area A gives three classes: one contains both detected disks, the other two split the background along the slow
-current gradient (Fig.~\ref{f:main}e). Their ratio curves correlate at 0.98; D1 is about 1.7 times stronger. A pure scaling fits only marginally
-($p=0.012$), and with three defects in total we train no classifier.
+current gradient (Fig.~\ref{f:main}e). The two ratio curves correlate at 0.98; with three defects we train no classifier.
 
 \textbf{Transfer.} No other open C-AFM bias series on a two-dimensional material was found; the closest public set is
-a KPFM gate-bias series of a WSe$_2$ transistor~\ref{r:heath}: 40 potential maps in the same file format. Loading,
-alignment (\qty{200}{\nano\metre} of drift, registered on the height channel) and the pixel-spectrum step carry over.
-With five classes, the class curves agree with the values the authors list for WSe$_2$, graphene and gate to
-\qty{0.07}{\volt}, \qty{0.03}{\volt} and \qty{0.14}{\volt} rms, with matching slopes (Fig.~\ref{f:main}f). The
-silhouette alone prefers two classes; five was chosen with the reference in hand, so this is a consistency check,
-not a blind result. That sample has no point defects: detection and I--V extraction are not tested by it.
+a KPFM gate-bias series of a WSe$_2$ transistor~\ref{r:heath} (40 maps, same file format). Loading, alignment
+(\qty{200}{\nano\metre} of drift) and the pixel-spectrum step carry over: with five classes the curves agree with
+the authors' values for WSe$_2$, graphene and gate to \qty{0.07}{\volt}, \qty{0.03}{\volt} and \qty{0.14}{\volt} rms
+(Fig.~\ref{f:main}f). Five was chosen with the reference in hand: a consistency check, not a blind result.
+
+\textbf{Simulation with ground truth.} Five simulated series (planted defects, known drift, noise as in area A) were
+run through the unchanged workflow. Three strong defects were always found, none falsely, with ratio curves right to 0.02 in $\ln\rho$. Three weaknesses showed and were fixed: a defect with only an in-gap peak at
+\qty{-0.5}{\volt} was missed (a search with a threshold per bias window finds it 5 of 5 times, and nothing new in
+the real area A); error bars ignored static texture (now measured; negligible in the real data); and the drift
+error without a visible feature was too small (now measured on held-out gaps). A $-5\,\%$ defect is still missed.
 
 \section{What we claim, and what we do not}
-\textbf{We claim:} a reproducible workflow from raw files to per-defect I--V curves with error bars and per-bias
-flags; a drift uncertainty measured by cross-validation; a defect/background ratio insensitive to tip
-changes; and that the perturbed area is several times larger than the visible defect.
-\textbf{We do not claim:} an in-gap state. No conductance peak inside a flat gap is resolved; the excess below
-\qty{-1.7}{\volt} is a conduction signature at the edge of the sweep. Nor do we claim a defect type
-(three defects are too few), or that the defect in area B is one of those in A: its ratio curve has D0's strength at forward bias
-(scale 1.07) but a weaker reverse-bias excess. Its \qty{10}{\nano\metre} field lies inside the halo, so contrasts
-measured there are too small (core \qty{-47}{\percent} against the frame edge, about \qty{-58}{\percent} against a far field like A's).
+\textbf{We claim:} a reproducible workflow from raw files to per-defect I--V curves with per-bias flags, tested
+against simulated ground truth; a defect/background ratio insensitive to tip changes; and that the perturbed area
+is several times larger than the visible defect.
+\textbf{We do not claim:} an in-gap state, or the absence of weaker defects. The excess below \qty{-1.7}{\volt} is at the sweep edge. Nor do we claim a defect type, or that the defect in area B is one of those in A.
 
-\textbf{Reproduce.} \texttt{./run\_all.sh} downloads the raw files and regenerates every result; a run in a
-clean clone gave values identical to the published ones.
-\textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude, Anthropic) under the team's
-direction. \tbd{final check of the numbers by the team before submission}.
+\textbf{Reproduce.} \texttt{./run\_all.sh} downloads the raw files and regenerates every result.
+\textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude) under the team's
+direction. \tbd{final check by the team}.
 
 \vspace{-2pt}
 {\scriptsize\textbf{References.}\par\vspace{-4pt}

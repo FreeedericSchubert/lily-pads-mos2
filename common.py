@@ -7,7 +7,7 @@ from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # DS1+DS2 image the same 86 nm area (sweep down, then up); DS3+DS4 the same 10 nm area.
-GROUPS = {"A": (1, 2), "B": (3, 4)}
+GROUPS = {"A": (1, 2), "B": (3, 4), "S": (91, 92)}   # S: simulated series written by synth.py
 DEFECT_SIGMA_NM = 0.8   # smoothing for detection; larger than the MoS2 lattice (0.32 nm)
 
 

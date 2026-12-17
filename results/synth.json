@@ -1,0 +1,720 @@
+{
+ "model": "(defects and drift are not fitted to the real data; pixel noise, line noise and the\nstatic texture are set to the levels measured in area A: texture 1.5 % rms at reverse and\n3.5 % at forward bias, drift of a few nm in 50 min):\n  I(x, V) = offset + gain * I_bg(V) * exp( sum_k A_k(V) g_k(x - c_k - drift) ) + noise\n  A_k(V)  peak ln(I_defect / I_background) of defect k, g_k a Gaussian of given half width\n  gain    frame gain (tip) * line gain (AR(1) along the slow axis, partly shared by trace\n          and retrace, larger at forward bias) * static sample texture (4 nm correlation length) * a 3 % plane\n  drift   linear + random walk + a step at the pause between the two sweeps\nNot modelled: distortion within a frame (drift during one scan), tip changes that alter the\nshape of a defect, defects that move.",
+ "runs": [
+  {
+   "drift": {
+    "span_nm": [
+     1.2408539325032408,
+     1.4203152927692724
+    ],
+    "rms_nm": 0.37435434557329955,
+    "max_nm": 0.9762636298623029,
+    "claimed_sigma_median_nm": 0.07916955266666147,
+    "rms_z": 3.935328144207,
+    "frames_without_match": 96,
+    "n_frames": 164,
+    "rms_nm_matched": 0.1877073433246544,
+    "rms_nm_unmatched": 0.4630878886834978,
+    "claimed_sigma_unmatched_nm": 0.11348131371835038,
+    "gap_sigma_unmatched_nm": 0.27453353632930666,
+    "rms_z_unmatched": 2.8027717295184957,
+    "rms_z_unmatched_gap_sigma": 1.1711515561329975,
+    "rms_z_gap_sigma": 3.415852643324362
+   },
+   "detection": {
+    "n_true": 5,
+    "n_detected": 3,
+    "found": 3,
+    "false": 0,
+    "score_threshold": 48.33985848413522
+   },
+   "defects": [
+    {
+     "defect": "T1 barrier + reverse onset",
+     "hwhm_nm": 3.0,
+     "found": true,
+     "score_at_true_position": 119.99704436765128,
+     "position_error_nm": 0.34955086166124644,
+     "radius_nm": 3.0234375,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.018561897562217735,
+     "rms_pull": 2.1579925740570665,
+     "rms_pull_total_err": 1.1596052710386362,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 25,
+     "amplitude_recovered": 0.6482657920018365,
+     "ideal_dilution": 0.6484455454421433,
+     "contrast_biases": 25,
+     "contrast_recovered": 25,
+     "contrast_wrong_sign": 0,
+     "null_biases": 10,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T2 enhanced, both polarities",
+     "hwhm_nm": 2.0,
+     "found": true,
+     "score_at_true_position": 127.93349566639093,
+     "position_error_nm": 0.01549574306600477,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.021676573937235932,
+     "rms_pull": 1.9501905191602233,
+     "rms_pull_total_err": 1.5654235489596875,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 38,
+     "amplitude_recovered": 0.6521932965897566,
+     "ideal_dilution": 0.6551309195240753,
+     "contrast_biases": 38,
+     "contrast_recovered": 38,
+     "contrast_wrong_sign": 0,
+     "null_biases": 0,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T3 forward only, small",
+     "hwhm_nm": 1.5,
+     "found": true,
+     "score_at_true_position": 83.8089722115589,
+     "position_error_nm": 0.015495743066003606,
+     "radius_nm": 1.6796875,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.021054846621561606,
+     "rms_pull": 1.537932826878766,
+     "rms_pull_total_err": 1.447084547877678,
+     "null_false_total_err": 5,
+     "contrast_recovered_total_err": 18,
+     "amplitude_recovered": 0.6240917477622998,
+     "ideal_dilution": 0.6343911927773951,
+     "contrast_biases": 20,
+     "contrast_recovered": 18,
+     "contrast_wrong_sign": 0,
+     "null_biases": 18,
+     "null_false": 5,
+     "null_false_max_abs": 0.03267573710070922
+    },
+    {
+     "defect": "T4 in-gap peak at -0.5 V",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 13.569723966238971
+    },
+    {
+     "defect": "T5 faint, forward only",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 22.68030599216788
+    }
+   ],
+   "window_search": {
+    "n_candidates": 4,
+    "found": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "false": 0,
+    "bias_range_V": {
+     "T1": [
+      -2.0,
+      2.0
+     ],
+     "T4": [
+      -0.65,
+      -0.35
+     ],
+     "T2": [
+      -2.0,
+      2.0
+     ],
+     "T3": [
+      0.25,
+      2.0
+     ]
+    },
+    "score": {
+     "T1": 17.0,
+     "T4": 14.2,
+     "T2": 13.5,
+     "T3": 9.1
+    }
+   },
+   "seed": 0
+  },
+  {
+   "drift": {
+    "span_nm": [
+     1.1744679201643118,
+     3.105171765190268
+    ],
+    "rms_nm": 0.28768788077673396,
+    "max_nm": 0.7403872932942083,
+    "claimed_sigma_median_nm": 0.06789353425572586,
+    "rms_z": 3.301305353803896,
+    "frames_without_match": 91,
+    "n_frames": 164,
+    "rms_nm_matched": 0.20936525825828897,
+    "rms_nm_unmatched": 0.33763039347827256,
+    "claimed_sigma_unmatched_nm": 0.07694447240677,
+    "gap_sigma_unmatched_nm": 0.17881230521535035,
+    "rms_z_unmatched": 3.1122008645762844,
+    "rms_z_unmatched_gap_sigma": 1.3379704454444277,
+    "rms_z_gap_sigma": 2.54767102869598
+   },
+   "detection": {
+    "n_true": 5,
+    "n_detected": 3,
+    "found": 3,
+    "false": 0,
+    "score_threshold": 37.889255973586494
+   },
+   "defects": [
+    {
+     "defect": "T1 barrier + reverse onset",
+     "hwhm_nm": 3.0,
+     "found": true,
+     "score_at_true_position": 101.46764861464335,
+     "position_error_nm": 0.30120410661464686,
+     "radius_nm": 2.6875,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.01999388057467555,
+     "rms_pull": 3.5759263668681505,
+     "rms_pull_total_err": 1.6551805602127787,
+     "null_false_total_err": 2,
+     "contrast_recovered_total_err": 25,
+     "amplitude_recovered": 0.6216593370627422,
+     "ideal_dilution": 0.6497607601856927,
+     "contrast_biases": 25,
+     "contrast_recovered": 25,
+     "contrast_wrong_sign": 0,
+     "null_biases": 10,
+     "null_false": 2,
+     "null_false_max_abs": 0.018739194272405058
+    },
+    {
+     "defect": "T2 enhanced, both polarities",
+     "hwhm_nm": 2.0,
+     "found": true,
+     "score_at_true_position": 141.774179287498,
+     "position_error_nm": 0.20598689994316097,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.020890257426491865,
+     "rms_pull": 1.616304992776806,
+     "rms_pull_total_err": 1.062792622038884,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 37,
+     "amplitude_recovered": 0.6432563569421402,
+     "ideal_dilution": 0.6492676070658763,
+     "contrast_biases": 38,
+     "contrast_recovered": 37,
+     "contrast_wrong_sign": 0,
+     "null_biases": 0,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T3 forward only, small",
+     "hwhm_nm": 1.5,
+     "found": true,
+     "score_at_true_position": 95.55426302072004,
+     "position_error_nm": 0.1589028320763035,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.023074633779554394,
+     "rms_pull": 1.6908908150269872,
+     "rms_pull_total_err": 1.2179051750105072,
+     "null_false_total_err": 1,
+     "contrast_recovered_total_err": 19,
+     "amplitude_recovered": 0.5583712836241337,
+     "ideal_dilution": 0.5459852743057416,
+     "contrast_biases": 20,
+     "contrast_recovered": 19,
+     "contrast_wrong_sign": 0,
+     "null_biases": 18,
+     "null_false": 4,
+     "null_false_max_abs": 0.03693815038169215
+    },
+    {
+     "defect": "T4 in-gap peak at -0.5 V",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 12.292088688928727
+    },
+    {
+     "defect": "T5 faint, forward only",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 25.340374006410226
+    }
+   ],
+   "window_search": {
+    "n_candidates": 4,
+    "found": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "false": 0,
+    "bias_range_V": {
+     "T1": [
+      -2.0,
+      2.0
+     ],
+     "T2": [
+      -2.0,
+      2.0
+     ],
+     "T4": [
+      -0.65,
+      -0.35
+     ],
+     "T3": [
+      0.25,
+      2.0
+     ]
+    },
+    "score": {
+     "T1": 19.8,
+     "T2": 18.5,
+     "T4": 13.4,
+     "T3": 11.9
+    }
+   },
+   "seed": 1
+  },
+  {
+   "drift": {
+    "span_nm": [
+     1.1568132320648983,
+     4.057402334454652
+    ],
+    "rms_nm": 0.2686920872934728,
+    "max_nm": 0.5107271400031524,
+    "claimed_sigma_median_nm": 0.16128225104006022,
+    "rms_z": 1.243419369337168,
+    "frames_without_match": 95,
+    "n_frames": 164,
+    "rms_nm_matched": 0.13315110875636857,
+    "rms_nm_unmatched": 0.33429794100639176,
+    "claimed_sigma_unmatched_nm": 0.3038328308550658,
+    "gap_sigma_unmatched_nm": 0.34356338777475043,
+    "rms_z_unmatched": 1.0518893210891247,
+    "rms_z_unmatched_gap_sigma": 0.7932071858312483,
+    "rms_z_gap_sigma": 1.1260171101553835
+   },
+   "detection": {
+    "n_true": 5,
+    "n_detected": 3,
+    "found": 3,
+    "false": 0,
+    "score_threshold": 45.1718378889516
+   },
+   "defects": [
+    {
+     "defect": "T1 barrier + reverse onset",
+     "hwhm_nm": 3.0,
+     "found": true,
+     "score_at_true_position": 124.80631716659606,
+     "position_error_nm": 0.15290178491139156,
+     "radius_nm": 3.0234375,
+     "n_bias": 39,
+     "rms_vs_ideal": 0.019777705246887718,
+     "rms_pull": 2.1326593832028276,
+     "rms_pull_total_err": 1.5996396792365533,
+     "null_false_total_err": 1,
+     "contrast_recovered_total_err": 24,
+     "amplitude_recovered": 0.6058986666396453,
+     "ideal_dilution": 0.6435977244294339,
+     "contrast_biases": 24,
+     "contrast_recovered": 24,
+     "contrast_wrong_sign": 0,
+     "null_biases": 10,
+     "null_false": 2,
+     "null_false_max_abs": 0.020655846372628805
+    },
+    {
+     "defect": "T2 enhanced, both polarities",
+     "hwhm_nm": 2.0,
+     "found": true,
+     "score_at_true_position": 124.16320082592644,
+     "position_error_nm": 0.15290178491138667,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.020675366245842496,
+     "rms_pull": 1.5908095340268231,
+     "rms_pull_total_err": 0.997882398943699,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 38,
+     "amplitude_recovered": 0.6243326713407344,
+     "ideal_dilution": 0.656488402766268,
+     "contrast_biases": 38,
+     "contrast_recovered": 38,
+     "contrast_wrong_sign": 0,
+     "null_biases": 0,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T3 forward only, small",
+     "hwhm_nm": 1.5,
+     "found": true,
+     "score_at_true_position": 83.03123319935,
+     "position_error_nm": 0.1835985112812028,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.01624141566197304,
+     "rms_pull": 1.0035334346449718,
+     "rms_pull_total_err": 0.8606056161207911,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 19,
+     "amplitude_recovered": 0.5384187267896411,
+     "ideal_dilution": 0.5559714387968018,
+     "contrast_biases": 20,
+     "contrast_recovered": 19,
+     "contrast_wrong_sign": 0,
+     "null_biases": 18,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T4 in-gap peak at -0.5 V",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 11.575807120646477
+    },
+    {
+     "defect": "T5 faint, forward only",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 28.587721232621448
+    }
+   ],
+   "window_search": {
+    "n_candidates": 4,
+    "found": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "false": 0,
+    "bias_range_V": {
+     "T1": [
+      -2.0,
+      2.0
+     ],
+     "T4": [
+      -0.65,
+      -0.35
+     ],
+     "T2": [
+      -2.0,
+      2.0
+     ],
+     "T3": [
+      0.3,
+      2.0
+     ]
+    },
+    "score": {
+     "T1": 17.3,
+     "T4": 16.1,
+     "T2": 14.7,
+     "T3": 10.2
+    }
+   },
+   "seed": 2
+  },
+  {
+   "drift": {
+    "span_nm": [
+     9.17716693598404,
+     10.7217388768214
+    ],
+    "rms_nm": 0.28318925019597957,
+    "max_nm": 0.6189961453807921,
+    "claimed_sigma_median_nm": 0.09011394536958768,
+    "rms_z": 2.5397094755361613,
+    "frames_without_match": 91,
+    "n_frames": 164,
+    "rms_nm_matched": 0.11918209422193367,
+    "rms_nm_unmatched": 0.36487616005993884,
+    "claimed_sigma_unmatched_nm": 0.12003970193533836,
+    "gap_sigma_unmatched_nm": 0.2123773617472083,
+    "rms_z_unmatched": 2.099528985418638,
+    "rms_z_unmatched_gap_sigma": 1.1719499250733623,
+    "rms_z_gap_sigma": 2.180822314248915
+   },
+   "detection": {
+    "n_true": 5,
+    "n_detected": 3,
+    "found": 3,
+    "false": 0,
+    "score_threshold": 40.66544031089218
+   },
+   "defects": [
+    {
+     "defect": "T1 barrier + reverse onset",
+     "hwhm_nm": 3.0,
+     "found": true,
+     "score_at_true_position": 115.57959486763053,
+     "position_error_nm": 0.2072778813521119,
+     "radius_nm": 3.0234375,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.020748712120519094,
+     "rms_pull": 1.7590975327779148,
+     "rms_pull_total_err": 1.3232485450406046,
+     "null_false_total_err": 1,
+     "contrast_recovered_total_err": 25,
+     "amplitude_recovered": 0.6604200940803975,
+     "ideal_dilution": 0.6443410652429765,
+     "contrast_biases": 25,
+     "contrast_recovered": 25,
+     "contrast_wrong_sign": 0,
+     "null_biases": 10,
+     "null_false": 1,
+     "null_false_max_abs": 0.020801646277867437
+    },
+    {
+     "defect": "T2 enhanced, both polarities",
+     "hwhm_nm": 2.0,
+     "found": true,
+     "score_at_true_position": 123.92948891081815,
+     "position_error_nm": 0.20727788135210712,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.022970100743469998,
+     "rms_pull": 1.7717473268081807,
+     "rms_pull_total_err": 1.3540073812813236,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 38,
+     "amplitude_recovered": 0.6470666446019778,
+     "ideal_dilution": 0.6564330777742623,
+     "contrast_biases": 38,
+     "contrast_recovered": 38,
+     "contrast_wrong_sign": 0,
+     "null_biases": 0,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T3 forward only, small",
+     "hwhm_nm": 1.5,
+     "found": true,
+     "score_at_true_position": 82.08933117089441,
+     "position_error_nm": 0.1288700121806255,
+     "radius_nm": 1.6796875,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.026108244151111966,
+     "rms_pull": 1.8275857485107319,
+     "rms_pull_total_err": 1.6212593415726588,
+     "null_false_total_err": 1,
+     "contrast_recovered_total_err": 18,
+     "amplitude_recovered": 0.603078698310172,
+     "ideal_dilution": 0.6289333575821546,
+     "contrast_biases": 20,
+     "contrast_recovered": 19,
+     "contrast_wrong_sign": 0,
+     "null_biases": 18,
+     "null_false": 4,
+     "null_false_max_abs": 0.03827573605412918
+    },
+    {
+     "defect": "T4 in-gap peak at -0.5 V",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 9.548528928685487
+    },
+    {
+     "defect": "T5 faint, forward only",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 12.311877193743786
+    }
+   ],
+   "window_search": {
+    "n_candidates": 4,
+    "found": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "false": 0,
+    "bias_range_V": {
+     "T1": [
+      -2.0,
+      2.0
+     ],
+     "T2": [
+      -2.0,
+      2.0
+     ],
+     "T4": [
+      -0.65,
+      -0.35
+     ],
+     "T3": [
+      0.25,
+      2.0
+     ]
+    },
+    "score": {
+     "T1": 20.7,
+     "T2": 18.3,
+     "T4": 14.4,
+     "T3": 10.6
+    }
+   },
+   "seed": 3
+  },
+  {
+   "drift": {
+    "span_nm": [
+     2.7178557826525744,
+     1.2721829688320458
+    ],
+    "rms_nm": 0.5597385324448696,
+    "max_nm": 1.1987354379528115,
+    "claimed_sigma_median_nm": 0.18831009082051836,
+    "rms_z": 0.9664404244720549,
+    "frames_without_match": 91,
+    "n_frames": 164,
+    "rms_nm_matched": 0.10239395374725743,
+    "rms_nm_unmatched": 0.7458089108191414,
+    "claimed_sigma_unmatched_nm": 0.5955624332151508,
+    "gap_sigma_unmatched_nm": 0.6239081220311665,
+    "rms_z_unmatched": 1.130215368072927,
+    "rms_z_unmatched_gap_sigma": 0.9930676457803803,
+    "rms_z_gap_sigma": 0.8783128147129542
+   },
+   "detection": {
+    "n_true": 5,
+    "n_detected": 3,
+    "found": 3,
+    "false": 0,
+    "score_threshold": 47.87742555648563
+   },
+   "defects": [
+    {
+     "defect": "T1 barrier + reverse onset",
+     "hwhm_nm": 3.0,
+     "found": true,
+     "score_at_true_position": 113.1351472212979,
+     "position_error_nm": 0.11526904872997716,
+     "radius_nm": 3.0234375,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.016500833993593717,
+     "rms_pull": 1.1970444171883803,
+     "rms_pull_total_err": 0.972615537393281,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 24,
+     "amplitude_recovered": 0.6392829377851844,
+     "ideal_dilution": 0.6453986270294636,
+     "contrast_biases": 25,
+     "contrast_recovered": 24,
+     "contrast_wrong_sign": 0,
+     "null_biases": 10,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T2 enhanced, both polarities",
+     "hwhm_nm": 2.0,
+     "found": true,
+     "score_at_true_position": 144.1859673261748,
+     "position_error_nm": 0.11526904872997706,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.023675127782048954,
+     "rms_pull": 3.019432366814039,
+     "rms_pull_total_err": 2.5604571076714846,
+     "null_false_total_err": 0,
+     "contrast_recovered_total_err": 37,
+     "amplitude_recovered": 0.6458978005267796,
+     "ideal_dilution": 0.6581087527880356,
+     "contrast_biases": 38,
+     "contrast_recovered": 37,
+     "contrast_wrong_sign": 0,
+     "null_biases": 0,
+     "null_false": 0,
+     "null_false_max_abs": 0.0
+    },
+    {
+     "defect": "T3 forward only, small",
+     "hwhm_nm": 1.5,
+     "found": true,
+     "score_at_true_position": 96.6581224729052,
+     "position_error_nm": 0.11526904872997695,
+     "radius_nm": 2.015625,
+     "n_bias": 40,
+     "rms_vs_ideal": 0.02254042863658611,
+     "rms_pull": 1.5699838493134364,
+     "rms_pull_total_err": 1.2662705329033859,
+     "null_false_total_err": 2,
+     "contrast_recovered_total_err": 19,
+     "amplitude_recovered": 0.5764554112813332,
+     "ideal_dilution": 0.5584722364892513,
+     "contrast_biases": 20,
+     "contrast_recovered": 19,
+     "contrast_wrong_sign": 0,
+     "null_biases": 18,
+     "null_false": 4,
+     "null_false_max_abs": 0.013916884397223704
+    },
+    {
+     "defect": "T4 in-gap peak at -0.5 V",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 13.229493474266352
+    },
+    {
+     "defect": "T5 faint, forward only",
+     "hwhm_nm": 2.0,
+     "found": false,
+     "score_at_true_position": 18.530060096574374
+    }
+   ],
+   "window_search": {
+    "n_candidates": 4,
+    "found": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "false": 0,
+    "bias_range_V": {
+     "T1": [
+      -2.0,
+      2.0
+     ],
+     "T2": [
+      -2.0,
+      2.0
+     ],
+     "T4": [
+      -0.7,
+      -0.3
+     ],
+     "T3": [
+      0.25,
+      2.0
+     ]
+    },
+    "score": {
+     "T1": 15.9,
+     "T2": 15.5,
+     "T4": 12.8,
+     "T3": 10.7
+    }
+   },
+   "seed": 4
+  }
+ ]
+}

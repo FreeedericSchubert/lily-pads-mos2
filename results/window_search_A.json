@@ -1,0 +1,32 @@
+{
+ "z_win": 6.0,
+ "n_win": 3,
+ "candidates": [
+  {
+   "centre_px": [
+    76,
+    77
+   ],
+   "score": 51.6,
+   "n_windows": 41,
+   "known_defect": "D0",
+   "bias_range_V": [
+    -2.0,
+    1.95
+   ]
+  },
+  {
+   "centre_px": [
+    161,
+    165
+   ],
+   "score": 21.6,
+   "n_windows": 55,
+   "known_defect": "D1",
+   "bias_range_V": [
+    -2.0,
+    1.95
+   ]
+  }
+ ]
+}

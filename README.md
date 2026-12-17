@@ -13,7 +13,7 @@ error bars for every defect and its background, without prior defect positions o
 
 | step | result |
 |---|---|
-| Drift | 6 nm over 52 min, known to ≤ 0.23 nm (1σ) in every frame, including 65 frames with no visible feature; error calibrated by cross-validation (panel b) |
+| Drift | 6 nm over 52 min; 1σ ≤ 0.28 nm (panel b), with the error of the 65 feature-less frames measured on held-out gaps of the same length. That error estimate is checked against simulated drift (ratio 0.8–1.3) |
 | Detection | exactly two defects in the 86 nm area, one in the 10 nm area; found again by unsupervised clustering of pixel spectra (panels a, e) |
 | I–V contrast | defect/background ratio formed per scan, independent of tip changes (panel d) |
 | Forward bias | defect carries 35–69 % less current than the undisturbed surface; apparent barrier 13–29 meV higher, same ideality |
@@ -21,12 +21,36 @@ error bars for every defect and its background, without prior defect positions o
 | Below −1.7 V | the only range with more current at the defect: candidate for defect-assisted conduction |
 | Halo | each defect disturbs the current out to 10–16 nm, five times its visible radius |
 | Transfer | alignment and pixel clustering reproduce published curves on a public KPFM gate-bias series (panel f) |
+| Ground truth | on simulated series with planted defects (`synth.py`): 3 of 5 found in 5 of 5 runs, no false detection, ratio curves right to 0.02 in ln ρ. A second search with a threshold per bias window also finds the planted reverse-bias-only defect (5 of 5); on the real data it finds no further defect. A faint defect (−5 %) is missed |
 
-**Not claimed:** an in-gap state (the excess below −1.7 V lies at the edge of the sweep), a defect
+**Tested against known truth.** The real data have no ground truth, so the workflow was also run
+unchanged on five simulated bias series with planted defects, known drift and the noise of area A
+(`python synth.py`, [details below](#test-against-ground-truth-simulated-series-synthpy-figssynthpng-resultssynthjson)):
+
+![tests on simulated data](figs/synth.png)
+
+*One of the five series. Top: a simulated frame, true and recovered drift, score map with planted
+(dashed) and detected (cyan) defects. Middle: recovered ln ρ (red) against the truth (black) for the
+planted defects; T4 and T5 are missed by the default detection. Bottom: the three fixes that
+followed: a search with a threshold per bias window also finds T4, the drift error estimate now
+covers the true error in frames without a match, and the error bars of ln ρ include sample texture.*
+
+| test on five simulated series | result |
+|---|---|
+| strong defects (T1–T3) | found 5 of 5 times, position within 0.35 nm, no false detection |
+| ratio curves | rms error 0.016–0.026 in ln ρ; right sign at 405 of 414 bias points, wrong at none |
+| reverse-bias-only defect (T4) | missed by the default detection, found 5 of 5 times by the window search |
+| faint defect (T5, −5 %) | missed by both |
+| drift | error 0.10–0.21 nm with a visible feature, 0.33–0.75 nm without; error / estimate there 0.8–1.3 |
+| error bars of ln ρ | error / estimate 0.9–2.6 (median 1.3) with the texture term |
+
+**Not claimed:** an in-gap state (the excess below −1.7 V lies at the edge of the sweep), that the
+areas hold no defect weaker than about 6 σ of a bias window (a −5 % defect is missed in simulation), a defect
 type or classifier (three defects), or that the defect of the small area is one of the other two.
 
 **Where to look:** per-defect numbers in `results/defects_*.json` and `results/spectro_*.json`,
-figures in `figs/`, checks of robustness in `results/checks.json`. The sections below give the
+figures in `figs/`, checks of robustness in `results/checks.json`, test against simulated ground
+truth in `results/synth.json`. The sections below give the
 method and every number in detail.
 
 ## Data
@@ -85,7 +109,7 @@ python paper/summary_fig.py                 # figure of the 2-page summary (pape
    predict the dropped matches; grid 0.003–3 nm/min²). Both groups have a clear optimum at
    0.1 nm/min². Prediction error over a 20-frame gap is 0.12 nm rms in A. Per-frame 1σ comes
    from the least-squares covariance, scaled by the cross-validated rms z (1.0 in A, 1.38 in B).
-   Result: drift 1σ ≤ 0.23 nm everywhere, ≤ 10 % of a defect radius (`drift_sigma_nm` in the
+   Result: drift 1σ ≤ 0.28 nm everywhere (0.23 nm from the model alone; the held-out error of each feature-less stretch is added, see the simulated test), ≤ 12 % of a defect radius (`drift_sigma_nm` in the
    JSON, grey band in `drift_*.png`).
 2. **Detection (`track.py`)** — per frame a signed z-map (feature-masked line flattening,
    Gaussian σ = 0.8 nm, divided by the noise of the same filter on (trace − retrace)/2), aligned.
@@ -129,7 +153,7 @@ python paper/summary_fig.py                 # figure of the 2-page summary (pape
    (A, both defects) and −0.5 … −0.1 V (B) passes it.
 
 ## Results (group A; figs/drift_A.png, detect_A.png, iv_A.png)
-- **Drift**: 6.0 nm (y) × 5.3 nm (x) over 52 min, smooth; match residuals 0.9–1.6 σ; 1σ ≤ 0.23 nm.
+- **Drift**: 6.0 nm (y) × 5.3 nm (x) over 52 min, smooth; match residuals 0.9–1.6 σ; 1σ ≤ 0.28 nm.
   B: 2.9 × 1.35 nm; lattice-step residual 1.1 σ.
 - **Detection**: exactly 2 defects, score 120 and 50 vs median 6; stripe artefacts at the
   top-right edge rejected by the robust threshold. Half-width radii 3.0 and 2.35 nm.
@@ -298,7 +322,7 @@ V = n·kT/q·ln(I/I₀) + R_s·I, fitted per sweep to defect, annulus and far fi
   0.16 nm/min on average, as expected when a scanner is stopped and restarted.
   The smoothness prior runs across the pause and rounds the step a little. With the prior cut
   there (`python drift.py A cut`) the step is 0.80 nm (0.62 / 0.50); positions change by at most
-  0.23 nm (the largest 1σ of the drift itself), by more than 0.1 nm in 21 of 163 frames, median
+  0.23 nm (the largest 1σ of the drift itself is 0.28 nm), by more than 0.1 nm in 21 of 163 frames, median
   0.03 nm, and the cross-validated error is the same (0.121 vs 0.122 nm). The default is kept.
   Area B has no step at its pause (0.11 nm, the mean drift rate).
 
@@ -335,6 +359,62 @@ python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/Sample
   k = 5 and the class-to-region assignment were chosen with the reference in hand, so this is a
   consistency check, not a blind result. The bias in the file notes differs from the listed gate
   bias by up to 0.4 V in the second block of files (the authors apply a shift there).
+
+## Test against ground truth: simulated series (`synth.py`; figs/synth.png, results/synth.json)
+The real data have no ground truth, so every check above is internal consistency. `synth.py` renders
+a bias series in the format of area A (164 frames, 256², 86 nm, two sweeps with a pause) in which
+everything is known, runs `drift.py`, `track.py`, `spectro.py` and `window_search.py` on it **with their default
+parameters**, and scores the output. Five independent series (seeds 0–4).
+
+The figure on the front page shows the first of the five series (top and middle row: the unchanged
+workflow; bottom row: the three fixes described at the end of this section).
+
+**Model.** I = offset + gain · I_bg(V) · exp(Σ A_k(V) g_k) + noise, with g_k a Gaussian of given half
+width and A_k(V) the peak ln ρ of defect k. Gain = frame gain × line gain (correlated along the slow
+axis, partly shared by trace and retrace) × a static sample texture × a 3 % plane. Pixel noise, line
+noise and texture (1.5 % rms at reverse, 3.5 % at forward bias) are set to the levels measured in
+area A; drift = linear + random walk (0.06 nm per frame) + a step at the pause. The five planted
+defects are not fitted to anything: T1 like the real ones (suppressed forward, onset below −1.7 V),
+T2 enhanced at both polarities, T3 small and forward only, T4 a true in-gap peak (+30 % at −0.5 V,
+nothing elsewhere), T5 faint (−5 %, forward only).
+
+| | result over the five series |
+|---|---|
+| Detection | T1, T2, T3 found in 5 of 5 series; no false detection; position error 0.02–0.35 nm; radius 1.7–3.0 nm for true half widths 1.5–3.0 nm |
+| Missed by the default detection | T4 and T5 in 5 of 5 series: score 10–14 (T4) and 12–29 (T5) against a threshold of 38–48 |
+| Ratio curves | rms error in ln ρ 0.016–0.026 against the true disk/annulus value; sign right at 405 of 414 bias points with true contrast above 5 %, wrong sign at none (9 not significant) |
+| Amplitude | the disk/annulus ratio returns 0.54–0.66 of the peak ln ρ, as it must for a smooth profile (the ideal value is 0.55–0.66) |
+| Error bars | too small: rms pull 1.0–3.6 (median 1.8). At biases with no true contrast, 22 of 140 points come out "significant" at 2 σ (5 % expected), with \|ln ρ\| up to 0.04 |
+| Drift | true span 1–11 nm; rms error 0.27–0.56 nm. Frames with a match: 0.10–0.21 nm. Frames without (91–96 of 164): 0.33–0.75 nm against an estimated 0.08–0.60 nm; error/estimate rms 1.0–3.9 |
+
+The three weaknesses were then addressed, each fix checked on the same five series and applied
+to the real data. The default detection and all earlier numbers are unchanged; only the drift
+error grew (0.23 → 0.28 nm).
+
+| weakness | fix | on the simulated series | on the real data |
+|---|---|---|---|
+| A defect that shows only at reverse bias is missed: the threshold on the maximum over bias is set by forward-bias texture, where currents are 100 times larger | `window_search.py`: every bias window is normalised by its own spread, a candidate needs ≥ 6 σ in ≥ 3 windows | T1–T4 found in 5 of 5 series, T4 at −0.7 … −0.3 V (true peak −0.5 V), no false candidate; T5 (−5 %) still missed | area A: only D0 and D1, **no further candidate**. Area B: not applicable (one defect fills the field) |
+| Error bars of ln ρ too small: the bootstrap over scans cannot see static texture under disk and annulus | `spectro.py`, `texture_null`: the same disk/annulus at 80 defect-free positions; the static part of the spread is added in quadrature (`ln_rho_total_err`) | rms pull 1.0–3.6 (median 1.8) → 0.9–2.6 (median 1.3); false "significant" points 22 → 13 of 140; 404 of 414 true contrasts kept | area A: texture term ≤ 0.003 at reverse and ≤ 0.04 at forward bias; all excess and suppressed ranges unchanged |
+| Drift error too small in feature-less stretches | `drift.py`, `gap_sigma`: a block as long as each feature-less stretch is cut out of matched frames and predicted; the held-out error is added in quadrature | error / estimate in feature-less frames 1.0–3.1 → 0.8–1.3 | area A: held-out error 0.12–0.14 nm for the four stretches (8–26 frames), 1σ max 0.23 → 0.28 nm; area B has no such stretch |
+
+What remains after the fixes:
+- **No reverse-bias-only defect in area A at the 6 σ level.** A +30 % in-gap peak of 2 nm half
+  width at −0.5 V would have been found. Weaker or smaller ones are not excluded.
+- **The real texture is smaller than the simulated one at the scale of a defect**: ≤ 0.3 % in
+  ln ρ at reverse bias against up to 4 % in the simulation. The excess of D0 and D1 below −1.7 V
+  stands with the full error. For area B the texture term cannot be measured in its own field;
+  with area A's value its excess at −2.0 V (ln ρ = +0.040 ± 0.008) stands, but that is a transfer
+  from another field, not a measurement.
+- The remaining excess of pulls (median 1.3) comes from errors shared between neighbouring biases:
+  the texture under one defect is the same at every bias, so misses come in runs.
+- A step at a pause that falls inside a feature-less stretch cannot be seen at all (one of the
+  five series; there the drift error was 0.46 nm). In the real area A three matches span the pause.
+- The published contrasts are disk/annulus values and understate the peak value by about a third.
+
+Not modelled: distortion within a frame, tip changes that alter the shape of a defect, the 10 nm
+field of area B (where one defect fills the frame and another branch of `track.py` runs), and the
+halo. The defects that are found are found because they are strong; the test says nothing about
+real defects of unknown shape.
 
 ## Open
 - **Peak or onset below −1.7 V: not decidable from this sweep** (`checks.py`, part 5). In area A

@@ -225,7 +225,7 @@ def drift_step():
                       rate_during_pause_nm_per_min=round(float(np.hypot(*step(a)) / (t[k + 1] - t[k])), 3),
                       position_change_by_cut_nm=dict(max=round(float(dist.max()), 3), median=round(float(np.median(dist)), 4),
                                                      n_frames_above_0p1nm=int((dist > 0.1).sum()),
-                                                     max_drift_sigma_nm=round(float(np.nanmax(np.sqrt(2) * a["sigma"] * px)), 3)),
+                                                     max_drift_sigma_nm=round(float(np.nanmax(np.sqrt(2) * a["sigma_gap"] * px)), 3)),
                       cv_rms_nm=dict(default=round(float(a["cv"][:, 1].min()), 3), prior_cut=round(float(c["cv"][:, 1].min()), 3)))
         print(f"  {g}:", out[g])
     return out

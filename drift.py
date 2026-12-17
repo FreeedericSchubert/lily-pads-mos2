@@ -154,6 +154,57 @@ def cv_smoothness(n, t, obs, ref_frame, support, px, grid, gap):
     return out
 
 
+def held_out_abs(n, t, obs, ref_frame, support, s_smooth, gap):
+    """rms error (px, per axis; includes the noise of the match) of positions predicted across blocks of `gap`
+    matched frames whose matches were all dropped; None if fewer than 2 blocks or 10 matches."""
+    starts = [s for s in range(1, n - gap) if (support[s:s + gap] > 0).all()
+              and not (s <= ref_frame < s + gap)][:: max(1, gap // 2)]
+    e2 = []
+    for s0 in starts:
+        blk = set(range(s0, s0 + gap))
+        touch = [(x[0] in blk) or (x[1] in blk) for x in obs]
+        p = solve(n, t, [x for x, tt in zip(obs, touch) if not tt], s_smooth, ref_frame)
+        e2 += [((dv - p[j]) ** 2).mean() for (i, j, dv, so), tt in zip(obs, touch) if tt and i < 0]
+    if len(starts) < 2 or len(e2) < 10:
+        return None
+    return float(np.sqrt(max(np.mean(e2), 0.0)))
+
+
+def gap_sigma(n, t, kept, ref_frame, support, px, s_nm, sigma):
+    """Drift 1-sigma in stretches of frames without any match, measured instead of modelled.
+
+    The posterior sigma assumes smooth drift and is calibrated on gaps of at most 20 frames. A
+    random frame-to-frame part of the drift makes the error in a longer gap larger than that
+    (shown with simulated series, synth.py). Here a block as long as each match-less stretch is
+    cut out of frames that do have matches, and the positions of its frames are predicted and
+    compared with their dropped absolute matches (relative matches between neighbours would not
+    test the accumulated error). The rms difference is the error of a gap
+    of that length. If no block of that length exists, the longest testable
+    gap g is used and scaled by sqrt(L / g) (random walk). It is added in quadrature to the model
+    sigma (which carries the error of the frames at the ends of the stretch) and returned (px, per axis), with one row (start, length, tested gap, rms error nm) per stretch."""
+    out, info = sigma.copy(), []
+    zero = np.r_[support == 0, False]
+    i = 0
+    while i < n:
+        if not zero[i]:
+            i += 1; continue
+        j = i
+        while zero[j]:
+            j += 1
+        L, g, cv = j - i, j - i, None
+        while g >= 4:
+            cv = held_out_abs(n, t, kept, ref_frame, support, s_nm / px, g)
+            if cv is not None:
+                break
+            g -= 1
+        if cv is not None:
+            e = cv * np.sqrt(L / g)
+            out[i:j] = np.sqrt(out[i:j] ** 2 + e ** 2)
+            info.append((i, L, g, e * px))
+        i = j
+    return out, np.array(info).reshape(-1, 4)
+
+
 def residuals(p, obs):
     return np.array([np.linalg.norm(d - (p[j] - (p[i] if i >= 0 else 0))) / s for i, j, d, s in obs])
 
@@ -228,6 +279,10 @@ def main(g, cut=False):
     print(f"  chosen prior {best[0]:.3f} nm/min^2; drift 1-sigma: median {np.median(sigma) * px:.3f} nm, "
           f"max {sigma.max() * px:.3f} nm (frames without matches: median "
           f"{np.median(sigma[support0 == 0]) * px if (support0 == 0).any() else 0:.3f} nm)")
+    sigma_gap, gaps = gap_sigma(n, t, kept, ref_frame, support0, px, best[0], sigma)
+    for i0, L, g_, e_ in gaps:
+        print(f"  match-less stretch from frame {int(i0)}, {int(L)} frames: held-out error at gap {int(g_)} -> {e_:.3f} nm "
+              f"(model {np.median(sigma[int(i0):int(i0 + L)]) * px:.3f} nm)")
     p0 = p[ref_frame].copy()
     p -= p0
 
@@ -242,7 +297,7 @@ def main(g, cut=False):
     pauses = find_pauses(t)
     across = np.array([[i, j, dv[0], dv[1]] for (i, j, dv, s), k in zip(obs, keep)
                        if k and i >= 0 and any(i <= b < j for b in pauses)]).reshape(-1, 4)
-    np.savez(os.path.join(HERE, "results", f"drift_{g}{sfx}.npz"), pauses=np.array(pauses), rel_across_pauses=across, shift=p, support=support, sigma=sigma, s_smooth_nm=best[0], cv=np.array(cv),
+    np.savez(os.path.join(HERE, "results", f"drift_{g}{sfx}.npz"), pauses=np.array(pauses), rel_across_pauses=across, shift=p, support=support, sigma=sigma, sigma_gap=sigma_gap, gaps=gaps, s_smooth_nm=best[0], cv=np.array(cv),
              ref_frame=ref_frame, bias=d["bias"], t_min=t, ref=ref, px_nm=px)
 
     fig, ax = plt.subplots(3, 1, figsize=(9, 7.5), sharex=True)

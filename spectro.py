@@ -28,6 +28,7 @@ from scipy.signal import savgol_filter
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
+from track import disk_annulus
 from common import load_group, zmap, HERE, DEFECT_SIGMA_NM
 
 N_BOOT = 2000
@@ -93,6 +94,57 @@ def far_field_currents(g, z):
             if m.sum() >= 50:
                 out[k, i] = d["cur"][i][:, m].mean(1)
     return out
+
+
+N_TEX = 80         # defect-free positions for the texture null
+
+
+def texture_null(g, z, radii_px=None, seed=1):
+    """Static part of the error of ln rho that the bootstrap over scans cannot see.
+
+    The same disk and annulus are placed at N_TEX positions far from every defect (>= FAR_R
+    radii) and ln(I_disk / I_annulus) is formed per scan and averaged per bias, exactly as for
+    a defect. Its spread over the positions holds scan noise and the static sample texture; the
+    scan-noise part (scatter between the scans of one bias) is subtracted, the rest is returned:
+    (bias, sigma_tex[len(radii), n_bias], n_positions). NaN where it cannot be measured."""
+    d = load_group(g)
+    for j, dsn in enumerate(np.unique(d["ds"])):
+        d["cur"][d["ds"] == dsn] -= z["offsets_A"][j]
+    sh = np.load(os.path.join(HERE, "results", f"drift_{g}.npz"))["shift"]
+    bias = np.round(d["bias"], 1); ub = np.unique(bias)
+    H, W = d["cur"].shape[-2:]
+    yy, xx = np.indices((H, W))
+    radii = np.asarray(z["radii_px"] if radii_px is None else radii_px, float)
+    rng = np.random.default_rng(seed)
+    mean_img = d["cur"].mean(1)
+    out = np.full((len(radii), len(ub)), np.nan); npos = 0
+    for k, r in enumerate(radii):
+        m = 2.5 * r + np.abs(sh).max() + 1
+        if 2 * m >= min(H, W):
+            continue
+        rc = np.column_stack([rng.uniform(m, H - m, 40 * N_TEX), rng.uniform(m, W - m, 40 * N_TEX)])
+        ok = np.ones(len(rc), bool)
+        for c2, r2 in zip(z["centres"], z["radii_px"]):
+            ok &= np.hypot(rc[:, 0] - c2[0], rc[:, 1] - c2[1]) >= FAR_R * r2 + 2.5 * r
+        rc = rc[ok][:N_TEX]
+        if len(rc) < 20:
+            continue
+        npos = len(rc)
+        lr = np.full((len(rc), len(bias)), np.nan)
+        for i in range(len(bias)):
+            for q, c in enumerate(rc - sh[i]):
+                a, b = disk_annulus(mean_img[i], c, r, [], yy, xx)
+                if abs(a) > I_MIN and abs(b) > I_MIN and a * b > 0:
+                    lr[q, i] = np.log(a / b)
+        for j, b in enumerate(ub):
+            x = lr[:, bias == b]
+            if x.shape[1] < 2 or np.isfinite(x).all(1).sum() < 20:
+                continue
+            x = x[np.isfinite(x).all(1)]
+            tot = np.var(x.mean(1), ddof=1)                      # over positions: texture + scan noise
+            scan = np.mean(np.var(x, axis=1, ddof=1)) / x.shape[1]  # scan noise of a mean
+            out[k, j] = np.sqrt(max(tot - scan, 0.0))
+    return ub, out, npos
 
 
 def defect_spectra(z, k, rng, I_bg=None):
@@ -222,10 +274,17 @@ def main(g, bg="annulus"):
     if sfx and not np.isfinite(I_far).any():
         sys.exit(f"group {g}: no far field (>= {FAR_R:.0f} r) in the frame")
     fig, ax = plt.subplots(nd, 4, figsize=(21, 3.8 * nd), squeeze=False)
+    tex, n_tex = (texture_null(g, z)[1:] if not sfx else (None, 0))
+    if not sfx:
+        print(f"  texture null: {n_tex} defect-free positions" if n_tex else "  texture null: no defect-free area in this field")
     for k in range(nd):
         ub, c, e, n_scan = defect_spectra(z, k, rng, I_far)
         for key in c:
             out[f"D{k}_{key}"] = c[key]; out[f"D{k}_{key}_err"] = e[key]
+        if not sfx:
+            # total error of ln rho: scan bootstrap and static texture in quadrature
+            out[f"D{k}_lnrho_tex"] = tex[k]
+            out[f"D{k}_lnrho_errtot"] = np.sqrt(e["lnrho"] ** 2 + tex[k] ** 2)
         nA = 1e9
         a = ax[k, 0]
         a.errorbar(ub, c["gd"] * nA, e["gd"] * nA, fmt="-o", ms=3, lw=1, label="defect")
@@ -267,6 +326,14 @@ def main(g, bg="annulus"):
                                  min=round(float(np.nanmin(c["shift"][fwd])), 3),
                                  max=round(float(np.nanmax(c["shift"][fwd])), 3),
                                  median_err=round(float(np.nanmedian(e["shift"][fwd])), 3)),
+            **({} if sfx or not np.isfinite(tex[k]).any() else dict(
+                texture_null=dict(
+                    n_positions=n_tex, median_sigma_reverse=round(float(np.nanmedian(tex[k][ub < 0])), 4),
+                    median_sigma_forward=round(float(np.nanmedian(tex[k][ub > 0])), 4)),
+                excess_ranges_with_texture_error_V=runs(ub, np.isfinite(c["lnrho"]) & (c["lnrho"] >= 2 * out[f"D{k}_lnrho_errtot"])),
+                suppressed_ranges_with_texture_error_V=runs(ub, np.isfinite(c["lnrho"]) & (-c["lnrho"] >= 2 * out[f"D{k}_lnrho_errtot"])),
+                ln_rho_total_err={f"{b:+.1f}": round(float(s), 3) for b, x, s in
+                                  zip(ub, c["lnrho"], out[f"D{k}_lnrho_errtot"]) if np.isfinite(x) and np.isfinite(s)})),
             ln_rho={f"{b:+.1f}": [round(float(x), 3), round(float(s), 3)]
                     for b, x, s in zip(ub, c["lnrho"], e["lnrho"]) if np.isfinite(x)},
             ndc_difference={f"{b:+.1f}": [round(float(x), 2), round(float(s), 2)]

@@ -31,7 +31,7 @@ plt.colorbar(im, ax=a, fraction=0.046, pad=0.03)
 disks(a, "c"); a.set_title("(a) detection score, 86 nm field", loc="left")
 
 a = ax[0, 1]
-t, s, sg = dr["t_min"], dr["shift"] * px, dr["sigma"] * px
+t, s, sg = dr["t_min"], dr["shift"] * px, dr["sigma_gap"] * px
 for j, (lab, col) in enumerate((("y", "C0"), ("x", "C1"))):
     a.plot(t, s[:, j], color=col, label=lab)
     a.fill_between(t, s[:, j] - 3 * sg, s[:, j] + 3 * sg, color=col, alpha=0.3, lw=0)

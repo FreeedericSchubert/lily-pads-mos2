@@ -29,7 +29,7 @@ def main():
         dr = np.load(os.path.join(RES, f"drift_{g}.npz"), allow_pickle=True)
         js = json.load(open(os.path.join(RES, f"defects_{g}.json")))
         px = float(d["px_nm"]); bias = d["bias"]; n = len(bias)
-        sig = dr["sigma"] * px
+        sig = dr["sigma_gap"] * px   # with the held-out error of match-less stretches
         groups.append(dict(group=g, datasets="+".join(f"DS{x}" for x in np.unique(d["ds"])),
                            field_nm=f(256 * px, 1), px_nm=f(px, 3), frames=n,
                            duration_min=f(dr["t_min"].max() - dr["t_min"].min(), 0),
