@@ -15,15 +15,29 @@ Sample bias from the note field `SurfaceVoltage`, −2.0 … +2.0 V in 0.1 V ste
 DS1 lacks one +2.0 V scan (MoS2_0024). DS1/DS2 image the same area, as do DS3/DS4,
 so each group is processed as one 163/164-frame movie.
 
+## Reproduce
+```
+pip install -r requirements.txt
+./run_all.sh
+```
+`run_all.sh` downloads the raw files from the public Box folder (`get_data.py`, 327 files, 702 MB,
+about 3 min), packs them and runs every step below; the analysis itself takes under 3 min on 4 cores.
+Set `MOS2_DATA` to reuse an existing copy of the raw files and `PYTHON` to choose the interpreter.
+Tested on Dec 17 in a clean clone without any result files: all values in `results/*.json` and the
+drift and I–V arrays come out identical to the committed ones (Python 3.12, versions in
+`requirements.txt`).
+
 ## Pipeline
 ```
+python get_data.py           # raw .ibw from Box -> raw/ (file list with sizes: box_files.tsv)
 python load_data.py          # .ibw -> data/ds{1..4}.npz (current + height, bias, time, offsets)
 python drift.py A ; python drift.py B
 python track.py A ; python track.py B
 python spectro.py A ; python spectro.py B   # dI/dV, normalised conductance, pixel-spectrum map
 python spectro.py A far                     # same, background = far field instead of annulus
+python checks.py                            # robustness of the detection, B vs A, halo of B
+python paper/summary_fig.py                 # figure of the 2-page summary (paper/summary.tex)
 ```
-Python env: the project `.venv` (numpy, scipy, scikit-image, matplotlib, igor2).
 
 1. **Drift (`drift.py`)** — pose-graph least squares over all frames. Observations:
    absolute and pairwise (lag ≤ 2) cross-correlation matches on a sign-invariant defect
@@ -107,7 +121,7 @@ Python env: the project `.venv` (numpy, scipy, scikit-image, matplotlib, igor2).
   current; keep windows with |A| > 2 sd, R² > 0.3, width not at its bound, centre in one cluster.
 - 42 of 81 windows agree: centre (80, 92) px ± 0.25 nm, half-width **3.04 nm** (A's D0: 3.02 nm).
   Agreeing windows: −1.1 … −0.1 V and +0.6 … +2.0 V. Same defect type as in A, possibly the same
-  defect (B's stage offset is ~37 nm from A's; unproven after 1.5 h of drift).
+  defect (B's stage offset is ~37 nm from A's; not shown, see Checks).
 - Contrast: suppressed at +1 … +2 V (ΔI ≈ −0.5 nA at +2 V), positive signed contrast (smaller |I|) at −0.6 … −0.3 V, hidden at
   −2.0 … −0.9 V and −0.1 … +0.9 V. The hidden bands are wider than in A: with no defect-free area,
   the visibility noise is measured on the whole frame, defect included (conservative).
@@ -180,6 +194,34 @@ is in terms of ρ = I_def/I_bg (ρ > 1: more current at the defect, for either p
   D1 is stronger at forward bias but weaker at −2 V. Same bias pattern, different strength; with
   three defects no classifier is trained.
 
+## Checks (`checks.py`; figs/checks.png, results/checks.json)
+- **Robustness of the blind detection (area A).** Detection repeated for 48 parameter sets: smoothing
+  0.5 / 0.8 / 1.2 / 1.6 nm × threshold 4 / 6 / 8 / 12 robust σ × window 2 / 4 / 8 frames.
+  - D0 is found in all 48. D1 is found in all 24 sets with a threshold of 4 or 6 σ, and in 12 of the
+    24 sets with 8 or 12 σ; it is the weaker defect, 1.3–2.5 times the threshold at 6 σ.
+  - Peaks away from both defects appear in 3 sets, all at the lowest threshold (4 σ).
+  - In 16 sets (all with 0.5 nm smoothing, and 0.8 nm with the 8-frame window) D0 gives a second
+    peak on its own halo, more than one radius from the centre. It is the same defect counted twice;
+    the pipeline does not merge such peaks.
+  - Exactly D0 and D1 and nothing else: 20 of 48 sets, 14 of the 24 at 4–6 σ. The default (0.8 nm,
+    6 σ, 4 frames) is one of them. Positions move by at most 2.0 nm, less than one radius.
+  - Subsets of the frames at the default parameters: down sweep only, up sweep only, negative bias
+    only, positive bias only, first scan of each bias, |V| ≤ 1 V. Both defects are found in all six;
+    one (up sweep only) has the second peak on D0's halo.
+  - Reading: the two defects do not depend on the bias range or the sweep used. The count does depend
+    on the threshold (D1 drops out above 6 σ) and on the smoothing (D0 splits below 0.8 nm).
+- **Is B's defect one of A's?** Same test as D0 vs D1, on ln ρ(V) against the annulus.
+  B vs D0: correlation 0.96, scale 1.07, χ² = 48 for 30 biases (p = 0.02 for identical curves).
+  B vs D1: scale 0.63, identical curves rejected (χ² = 230, p ≈ 10⁻³³), scaled p = 0.01.
+  B has D0's strength at forward bias, but its excess at −2 V is smaller than either (+4 % vs +26 %
+  and +10 %), and its radial profile lies between D0's and D1's (next point). B is closer to D0 than
+  to D1, and not shown to be the same defect.
+- **What area B misses.** Forward-bias current (+1 … +2 V) relative to the ring at 5–6 nm, the
+  largest ring that fits into B: core −47 % in B (ln −0.64 ± 0.06), −29 % for D0, −61 % for D1.
+  In area A that ring is itself 22 % (D0) and 18 % (D1) below the far field. If B's halo is like
+  either, its core is at −57 … −59 % of the undisturbed surface, not −47 %; contrasts measured
+  inside B are low by about that step at every bias where the halo is present.
+
 ## Transfer test on another bias-series dataset (`transfer/kpfm_test.py`; transfer/out/)
 The challenge asks whether the method transfers to other bias-dependent scanning-probe data. No open
 C-AFM bias series on a 2D material was found; the closest public set is a **KPFM gate-bias series**:
@@ -215,6 +257,7 @@ python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/Sample
   bias by up to 0.4 V in the second block of files (the authors apply a shift there).
 
 ## Open
+- Merge second peaks that lie on the halo of a stronger defect (see Checks, robustness).
 - Extend the sweep below −2 V to see whether the excess at ≲ −1.7 V is a peak or an onset.
 - A ~1.5 px step in the drift at the DS1→DS2 boundary (frame 80) is taken as real (absolute
   matches on both sides agree); the smoothness prior is not cut there.

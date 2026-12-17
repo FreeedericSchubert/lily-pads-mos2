@@ -1,0 +1,190 @@
+% ML for Microscopy Hackathon 3, challenge 1.24 -- 2-page summary, DRAFT (17 Dec 2026).
+% Written with AI assistance (Claude) from this repository (README.md, results/*.json, transfer/out/*.json);
+% every number traces to one of these files. Red [TBD: ...] marks what the team still has to fill in.
+% Compile: pdflatex twice (references are inline, no bibtex). Figure: python paper/summary_fig.py
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.7cm,top=1.9cm,bottom=1.7cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup{font=footnotesize,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=3pt}
+\usepackage{siunitx}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{draftwatermark}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\SetWatermarkText{DRAFT}
+\SetWatermarkScale{1.1}
+\SetWatermarkColor[gray]{0.94}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize ML for Microscopy Hackathon 3 -- Challenge 1.24, Defect states in MoS$_2$ by C-AFM}
+\fancyhead[R]{\footnotesize\textcolor{red}{DRAFT (AI-assisted), \today}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{12pt}
+
+\sisetup{range-phrase={ to }, range-units=single, retain-explicit-plus, separate-uncertainty=true}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.2em}
+
+\newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
+\newcommand{\Idef}{\ensuremath{I_\mathrm{def}}}
+\newcommand{\Ibg}{\ensuremath{I_\mathrm{bg}}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.1ex plus -.3ex}{0.5ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Tracking defects through a C-AFM bias series of MoS$_2$:\\
+drift with error bars, tip-independent I--V contrast, and where the defect really ends}\\[3pt]
+{\small \tbd{team name and members} \quad Code: \tbd{public GitHub URL (repository is still private)}}
+\end{center}
+\vspace{-4pt}
+
+\noindent\textbf{In short.} The data are 327 conductive-AFM current maps of MoS$_2$ at sample biases from
+\qty{-2}{\volt} to \qty{+2}{\volt} in \qty{0.1}{\volt} steps~\ref{r:chal}. Our workflow aligns the maps, finds
+the defects without being told where they are or at which bias they show, and returns an I--V curve with error
+bars for each defect and its background.
+\begin{itemize}
+\item \textbf{Alignment:} drift of \qty{6}{\nano\metre} over \qty{52}{\minute} is known to
+  $\le\qty{0.23}{\nano\metre}$ ($1\sigma$) in every frame, including 65 frames in which nothing is visible.
+\item \textbf{Defects:} exactly two in the \qty{86}{\nano\metre} field, found again by an independent
+  unsupervised method. Each disturbs the current out to \qtyrange{10}{16}{\nano\metre}, five times its apparent radius.
+\item \textbf{I--V:} at forward bias the defect carries \qtyrange{35}{69}{\percent} less current than the undisturbed
+  surface; only below \qty{-1.7}{\volt} does it carry more. That range is our candidate for defect-assisted conduction.
+\item \textbf{Transfer:} the alignment and the pixel-spectrum step reproduce published region curves on a public
+  KPFM gate-bias series of a WSe$_2$ transistor~\ref{r:heath}.
+\end{itemize}
+
+\section{Data and the two difficulties}
+Each scan has $256\times256$ pixels with trace and retrace; two scans per bias and two sweeps (down, then up) give
+about four scans per bias. Two areas were imaged: A, \qty{86}{\nano\metre} wide (163 frames), and B,
+\qty{10}{\nano\metre} wide (164 frames). (i) The sample drifts by a defect diameter during the series. (ii) Between \qty{-1.6}{\volt} and \qty{-0.6}{\volt} the defects vanish
+from the images: 65 of 163 frames in A contain no feature in any channel (frame-to-frame correlation 0.02 to 0.1, against
+0.87 where defects are visible).
+
+\section{Alignment: a pose graph with a calibrated prior}
+All frame positions are solved together by least squares from three kinds of information: matches of each frame to a reference, matches between neighbouring frames, and a
+smoothness prior in time. Matching uses the absolute horizontal gradient of the smoothed current, each scan line
+scaled by its own spread; this is blind to line offsets, line gain jumps and the sign of the contrast, which flips with bias. In area B the atomic lattice (\qty{0.274}{\nano\metre} spacing) adds further matches.
+
+Where nothing is visible the drift can only be interpolated. We calibrate the interpolation instead of assuming it: all matches touching a block of 20 frames are removed, predicted from the
+rest, and compared. This cross-validation fixes the stiffness of the prior and gives the error of a 20-frame gap,
+\qty{0.12}{\nano\metre} rms. The resulting $1\sigma$ band is at most \qty{0.23}{\nano\metre}, under
+\qty{10}{\percent} of a defect radius (Fig.~\ref{f:main}b).
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=0.74\linewidth]{summary_fig.pdf}
+\caption{\textbf{(a)}~Detection score of area A: for every pixel the largest mean $|z|$ over sliding bias windows;
+circles: half-width radii. \textbf{(b)}~Drift with its $\pm3\sigma$ band. \textbf{(c)}~I--V of defect D0
+and its annulus background (mean of about four scans per bias). \textbf{(d)}~$\ln(\Idef/\Ibg)$ formed scan by scan,
+against the annulus (filled) and against the far field (open); green: excess defect current, grey: plateau in which
+defect and background agree. \textbf{(e)}~Unsupervised classes of the per-pixel bias spectra; the detected disks
+(drawn afterwards) lie in one class. \textbf{(f)}~Transfer test: class-mean surface potential against gate bias for a
+public KPFM series, and its authors' values.}
+\label{f:main}
+\end{figure}
+
+\section{Finding and tracking the defects}
+Each frame becomes a signed $z$-map: the smoothed, line-flattened mean of trace and retrace, divided by the noise
+of half their difference, in which static features cancel. The detection score of a
+pixel is the largest mean $|z|$ over sliding windows of two biases; a defect visible in any bias range scores high,
+whatever its sign. Peaks must exceed the median by six robust standard deviations, persist in two windows and be compact. Area A yields exactly two defects, D0 and D1, with scores 120 and 50 against a median of 6 and half-width
+radii of \qty{3.0}{\nano\metre} and \qty{2.4}{\nano\metre} (Fig.~\ref{f:main}a). Area B is filled by a single
+defect; a Gaussian fit per bias window takes over there and gives the same half-width, \qty{3.0}{\nano\metre}. \textbf{Robustness.} Over 48 settings (smoothing \qtyrange{0.5}{1.6}{\nano\metre}, threshold 4 to 12,
+window 2 to 8 frames) D0 is always found; D1, the weaker one, at every threshold up to 6 and in half of the settings
+above. False peaks occur only at threshold 4; the finest smoothing counts D0 twice. One sweep alone, or one bias
+polarity alone, returns the same two defects.
+Each defect is then followed through all frames at its drift-predicted position. Every bias carries flags: \emph{hidden} ($|z|<3$), \emph{position not confirmed},
+\emph{outside frame}, and \emph{contrast below twice its error}.
+
+\section{I--V curves and a contrast that does not depend on the tip}
+The defect current is the mean in a disk of the half-width radius; the local background is an annulus from 1.5 to
+2.5 radii. The tip changes during the series: at \qty{+1}{\volt} the two sweeps differ by a factor of six in current
+(Fig.~\ref{f:main}c shows their mean). Such changes multiply defect and background alike, so we form the
+ratio $\rho=\Idef/\Ibg$ within each scan and average afterwards (Fig.~\ref{f:main}d). Errors come from a bootstrap
+over the scans of each bias. From $\rho$ follow the difference in normalised conductance,
+$V\,\mathrm{d}\ln\rho/\mathrm{d}V$, and the shift of the defect I--V along the bias axis.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Defect current relative to background & \qty{-2.0}{\volt} & \qty{-0.5}{\volt} & \qty{+1.0}{\volt} & \qty{+2.0}{\volt}\\
+\midrule
+D0, against annulus   & $+26\pm6\,\%$  & $-13\pm6\,\%$  & $-38\pm2\,\%$ & $-20\pm3\,\%$\\
+D0, against far field & $+77\pm28\,\%$ & $-21\pm8\,\%$  & $-59\pm2\,\%$ & $-35\pm1\,\%$\\
+D1, against annulus   & $+10\pm2\,\%$  & $-31\pm8\,\%$  & $-58\pm1\,\%$ & $-38\pm2\,\%$\\
+D1, against far field & $+16\pm1\,\%$  & $-35\pm10\,\%$ & $-69\pm1\,\%$ & $-48\pm2\,\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Three bias regimes.} (i)~\emph{Forward bias, \qtyrange{+0.5}{+2}{\volt}:} the defect carries less current; its
+I--V is shifted to higher bias, by \qty{0.19}{\volt} (D0) and \qty{0.30}{\volt} (D1) at the core. (ii)~\emph{Plateau, \qtyrange{-1.5}{-0.8}{\volt}:} defect and background agree
+within \qty{0.6}{\percent} at about \qty{-30}{\pico\ampere}. A current that is the same everywhere is not set by the
+contact under the tip, so ``hidden'' in this range says nothing about the defect. (iii)~\emph{Strong reverse bias,
+below \qty{-1.7}{\volt}:} the only range in which the defect carries more current, with an excess normalised
+conductance of $+1.8\pm0.9$ (D0) and $+0.9\pm0.4$ (D1) at \qty{-2}{\volt}. This is our candidate range for
+conduction through defect states. It ends at the edge of the sweep: peak or onset cannot be told apart.
+
+\textbf{Where the defect ends.} The current returns to within \qty{5}{\percent} of the far field only
+\qty{16}{\nano\metre} (D0) and \qty{10}{\nano\metre} (D1) from the centre. The annulus lies inside this halo and is itself
+about \qty{20}{\percent} below the far field, so annulus contrasts understate the effect (table). The far field in
+turn picks up a slow current gradient across the frame at the \qtyrange{1}{3}{\percent} level. We therefore report
+both: the annulus as the null test, the far field as the amplitude.
+
+\section{An independent check, and a second dataset}
+\textbf{Unsupervised map.} Without using any position, we take the 41-bias $z$-spectrum of every pixel, reduce it
+by principal components (two hold \qty{92}{\percent}) and cluster with $k$-means, choosing $k$ by the silhouette.
+Area A gives three classes: one contains both detected disks, the other two split the background along the slow
+current gradient (Fig.~\ref{f:main}e). Their ratio curves correlate at 0.98; D1 is about 1.7 times stronger. A pure scaling fits only marginally
+($p=0.012$), and with three defects in total we train no classifier.
+
+\textbf{Transfer.} No other open C-AFM bias series on a two-dimensional material was found; the closest public set is
+a KPFM gate-bias series of a WSe$_2$ transistor~\ref{r:heath}: 40 potential maps in the same file format. Loading,
+alignment (\qty{200}{\nano\metre} of drift, registered on the height channel) and the pixel-spectrum step carry over.
+With five classes, the class curves agree with the values the authors list for WSe$_2$, graphene and gate to
+\qty{0.07}{\volt}, \qty{0.03}{\volt} and \qty{0.14}{\volt} rms, with matching slopes (Fig.~\ref{f:main}f). The
+silhouette alone prefers two classes; five was chosen with the reference in hand, so this is a consistency check,
+not a blind result. That sample has no point defects: detection and I--V extraction are not tested by it.
+
+\section{What we claim, and what we do not}
+\textbf{We claim:} a reproducible workflow from raw files to per-defect I--V curves with error bars and per-bias
+flags; a drift uncertainty measured by cross-validation; a defect/background ratio insensitive to tip
+changes; and that the perturbed area is several times larger than the visible defect.
+\textbf{We do not claim:} an in-gap state. No conductance peak inside a flat gap is resolved; the excess below
+\qty{-1.7}{\volt} is a conduction signature at the edge of the sweep. Nor do we claim a defect type
+(three defects are too few), or that the defect in area B is one of those in A: its ratio curve has D0's strength at forward bias
+(scale 1.07) but a weaker reverse-bias excess. Its \qty{10}{\nano\metre} field lies inside the halo, so contrasts
+measured there are too small (core \qty{-47}{\percent} against the frame edge, about \qty{-58}{\percent} against a far field like A's).
+
+\textbf{Reproduce.} \texttt{./run\_all.sh} downloads the raw files and regenerates every result; a run in a
+clean clone gave values identical to the published ones.
+\textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude, Anthropic) under the team's
+direction. \tbd{final check of the numbers by the team before submission}.
+
+\vspace{-2pt}
+{\scriptsize\textbf{References.}\par\vspace{-4pt}
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0pt]
+\item\label{r:chal} K.~Sutherland (UC Merced), challenge 1.24 and dataset,
+  \href{https://github.com/KalininGroup/2026_ML_for_Microscopy}{github.com/KalininGroup/2026\_ML\_for\_Microscopy}.
+\item\label{r:heath} J.~Heath et al., data for Appl.\ Phys.\ Lett.\ \textbf{129}, 013101 (2026), Zenodo,
+  \href{https://doi.org/10.5281/zenodo.23608186}{doi:10.5281/zenodo.23608186} (CC BY-NC 4.0).
+\end{enumerate}}
+\end{document}

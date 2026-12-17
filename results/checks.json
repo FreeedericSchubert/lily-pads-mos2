@@ -1,0 +1,546 @@
+{
+ "robustness": {
+  "n_parameter_sets": 48,
+  "exactly_the_two_defects": 20,
+  "both_recovered": 36,
+  "both_recovered_nothing_elsewhere": 33,
+  "D0_always_found": true,
+  "D1_min_score_over_threshold": 0.62,
+  "max_offset_nm": 2.04,
+  "failures": [
+   {
+    "sigma_nm": 0.5,
+    "z_det": 4.0,
+    "win": 2,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     5.04,
+     1.83
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 4.0,
+    "win": 4,
+    "n": 5,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 2,
+    "score_over_threshold": [
+     5.53,
+     2.52
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 4.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     5.88,
+     3.35
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 6.0,
+    "win": 2,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     3.67,
+     1.33
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 6.0,
+    "win": 4,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     4.05,
+     1.84
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 6.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     4.33,
+     2.47
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 8.0,
+    "win": 2,
+    "n": 2,
+    "recovered": 1,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.88,
+     1.05
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 8.0,
+    "win": 4,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     3.2,
+     1.45
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 8.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     3.43,
+     1.95
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 12.0,
+    "win": 2,
+    "n": 2,
+    "recovered": 1,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.02,
+     0.73
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 12.0,
+    "win": 4,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.25,
+     1.02
+    ]
+   },
+   {
+    "sigma_nm": 0.5,
+    "z_det": 12.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.42,
+     1.38
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 4.0,
+    "win": 4,
+    "n": 4,
+    "recovered": 2,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 2,
+    "score_over_threshold": [
+     5.39,
+     2.26
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 4.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     5.88,
+     2.91
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 6.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     4.35,
+     2.16
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 8.0,
+    "win": 2,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.71,
+     0.96
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 8.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     3.46,
+     1.71
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 12.0,
+    "win": 2,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.9,
+     0.67
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 12.0,
+    "win": 4,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.19,
+     0.92
+    ]
+   },
+   {
+    "sigma_nm": 0.8,
+    "z_det": 12.0,
+    "win": 8,
+    "n": 3,
+    "recovered": 2,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.45,
+     1.21
+    ]
+   },
+   {
+    "sigma_nm": 1.2,
+    "z_det": 4.0,
+    "win": 4,
+    "n": 4,
+    "recovered": 2,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 2,
+    "score_over_threshold": [
+     4.72,
+     1.93
+    ]
+   },
+   {
+    "sigma_nm": 1.2,
+    "z_det": 8.0,
+    "win": 2,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.52,
+     0.95
+    ]
+   },
+   {
+    "sigma_nm": 1.2,
+    "z_det": 12.0,
+    "win": 2,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.76,
+     0.67
+    ]
+   },
+   {
+    "sigma_nm": 1.2,
+    "z_det": 12.0,
+    "win": 4,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.92,
+     0.79
+    ]
+   },
+   {
+    "sigma_nm": 1.6,
+    "z_det": 8.0,
+    "win": 2,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.31,
+     0.88
+    ]
+   },
+   {
+    "sigma_nm": 1.6,
+    "z_det": 12.0,
+    "win": 2,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.62,
+     0.62
+    ]
+   },
+   {
+    "sigma_nm": 1.6,
+    "z_det": 12.0,
+    "win": 4,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.84,
+     0.75
+    ]
+   },
+   {
+    "sigma_nm": 1.6,
+    "z_det": 12.0,
+    "win": 8,
+    "n": 1,
+    "recovered": 1,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.12,
+     0.93
+    ]
+   }
+  ],
+  "subsets": [
+   {
+    "subset": "down sweep only (DS1)",
+    "n_frames": 81,
+    "n": 2,
+    "recovered": 2,
+    "extra": 0,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     2.19,
+     2.18
+    ],
+    "max_offset_nm": 2.71
+   },
+   {
+    "subset": "up sweep only (DS2)",
+    "n_frames": 82,
+    "n": 3,
+    "recovered": 2,
+    "extra": 1,
+    "extra_on_halo": 1,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     5.06,
+     1.89
+    ],
+    "max_offset_nm": 1.06
+   },
+   {
+    "subset": "negative bias only",
+    "n_frames": 80,
+    "n": 2,
+    "recovered": 2,
+    "extra": 0,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     6.29,
+     2.28
+    ],
+    "max_offset_nm": 0.34
+   },
+   {
+    "subset": "positive bias only",
+    "n_frames": 79,
+    "n": 2,
+    "recovered": 2,
+    "extra": 0,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.49,
+     1.82
+    ],
+    "max_offset_nm": 1.34
+   },
+   {
+    "subset": "first scan of each bias only",
+    "n_frames": 81,
+    "n": 2,
+    "recovered": 2,
+    "extra": 0,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     3.13,
+     2.66
+    ],
+    "max_offset_nm": 3.02
+   },
+   {
+    "subset": "|V| <= 1 V only",
+    "n_frames": 84,
+    "n": 2,
+    "recovered": 2,
+    "extra": 0,
+    "extra_on_halo": 0,
+    "extra_elsewhere": 0,
+    "score_over_threshold": [
+     1.81,
+     2.07
+    ],
+    "max_offset_nm": 1.01
+   }
+  ]
+ },
+ "similarity_B_vs_A": {
+  "B-D0": {
+   "n_bias": 30,
+   "corr": 0.955,
+   "scale": 1.07,
+   "chi2_identical": 48.3,
+   "p_identical": 0.019,
+   "chi2_scaled": 43.9,
+   "p_scaled": 0.038
+  },
+  "B-D1": {
+   "n_bias": 29,
+   "corr": 0.973,
+   "scale": 0.63,
+   "chi2_identical": 230.0,
+   "p_identical": 3.7e-33,
+   "chi2_scaled": 48.1,
+   "p_scaled": 0.01
+  }
+ },
+ "halo_area_B": {
+  "band_V": [
+   1.0,
+   2.0
+  ],
+  "ring_nm": [
+   5.0,
+   6.0
+  ],
+  "r_nm": [
+   0.5,
+   1.5,
+   2.5,
+   3.5,
+   4.5
+  ],
+  "profile_D0": [
+   -0.34,
+   -0.287,
+   -0.204,
+   -0.131,
+   -0.057
+  ],
+  "profile_B": [
+   -0.638,
+   -0.522,
+   -0.296,
+   -0.146,
+   -0.06
+  ],
+  "profile_D1": [
+   -0.94,
+   -0.662,
+   -0.385,
+   -0.198,
+   -0.074
+  ],
+  "rms_difference_B_D0": 0.175,
+  "rms_difference_B_D1": 0.156,
+  "core_vs_ring": {
+   "D0": [
+    -0.34,
+    0.023
+   ],
+   "B": [
+    -0.638,
+    0.064
+   ]
+  },
+  "D0_ring_vs_far": [
+   -0.25,
+   0.025
+  ],
+  "D1_ring_vs_far": [
+   -0.197,
+   0.016
+  ],
+  "B_core_pct": {
+   "vs_ring_inside_frame": -47.2,
+   "vs_far_if_halo_like_D1": -56.6,
+   "vs_far_if_halo_like_D0": -58.8
+  }
+ }
+}

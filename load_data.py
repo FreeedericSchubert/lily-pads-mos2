@@ -13,7 +13,9 @@ import numpy as np
 from igor2 import binarywave as bw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.environ.get("MOS2_DATA", os.path.join(HERE, "..", "external", "mos2_cafm"))
+# raw files: $MOS2_DATA, else ./raw (written by get_data.py), else the hackathon project's shared copy
+_RAW = os.path.join(HERE, "raw")
+SRC = os.environ.get("MOS2_DATA", _RAW if os.path.isdir(_RAW) else os.path.join(HERE, "..", "external", "mos2_cafm"))
 OUT = os.path.join(HERE, "data")
 
 

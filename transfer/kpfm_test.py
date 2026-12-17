@@ -183,6 +183,8 @@ def main(folder, xlsx, outdir):
     ax[3].set_title("drift from the height channel", fontsize=9)
     fig.suptitle("Transfer test: KPFM gate-bias series on a WSe2 FET (Zenodo 10.5281/zenodo.23608186, sample E)", fontsize=10)
     fig.tight_layout(); fig.savefig(os.path.join(outdir, "kpfm_transfer.png"), dpi=90)
+    np.savez(os.path.join(outdir, "kpfm_transfer.npz"), bias=bias, spec=spec, ref=R, labmap=labmap,
+             region_class=np.array([match_all[str(kshow)][nm]["best_class"] for nm in ("WSe2", "Gr", "Gate")]))
     with open(os.path.join(outdir, "kpfm_transfer.json"), "w") as f:
         json.dump(dict(source="doi:10.5281/zenodo.23608186, sample E", n_frames=n, shape=[ny, nx], pixel_nm=[round(px[0], 1), round(px[1], 1)],
                        gate_range_V=[float(bias.min()), float(bias.max())], frames_bias_change_mid_frame=mid,
