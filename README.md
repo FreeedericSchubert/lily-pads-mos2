@@ -20,6 +20,8 @@ so each group is processed as one 163/164-frame movie.
 python load_data.py          # .ibw -> data/ds{1..4}.npz (current + height, bias, time, offsets)
 python drift.py A ; python drift.py B
 python track.py A ; python track.py B
+python spectro.py A ; python spectro.py B   # dI/dV, normalised conductance, pixel-spectrum map
+python spectro.py A far                     # same, background = far field instead of annulus
 ```
 Python env: the project `.venv` (numpy, scipy, scikit-image, matplotlib, igor2).
 
@@ -79,7 +81,7 @@ Python env: the project `.venv` (numpy, scipy, scikit-image, matplotlib, igor2).
    *hidden* is conservative: the contrast test still resolves the defect at −2.0 / −1.9 V
    and at +0.1 … +0.9 V. In A this independent test agrees with the *hidden* flag to within
    ±0.1–0.2 V at the band edges; indistinguishable ranges (contrast < 2 err): D0 −1.7 … −0.6 V and
-   0 V; D1 −1.5 … −0.6 V and 0 V; B −1.8 … −0.6 V and 0 V. The enhanced current at −0.5 … −0.3 V
+   0 V; D1 −1.5 … −0.6 V and 0 V; B −1.8 … −0.6 V and 0 V. The positive signed contrast (smaller |I|, see the sign note below) at −0.5 … −0.3 V
    (A, both defects) and −0.5 … −0.1 V (B) passes it.
 
 ## Results (group A; figs/drift_A.png, detect_A.png, iv_A.png)
@@ -89,10 +91,12 @@ Python env: the project `.venv` (numpy, scipy, scikit-image, matplotlib, igor2).
   top-right edge rejected by the robust threshold. Half-width radii 3.0 and 2.35 nm.
 - **Contrast vs bias (both defects alike)**:
   - +0.5 … +2.0 V: current suppressed, ΔI ≈ −1 nA at +2 V (background ≈ 3–6 nA);
-  - −0.6 … −0.3 V: current *enhanced* (positive contrast, z ≈ +10, ΔI ≈ +5–10 pA): candidate
-    bias range for an in-gap state;
+  - −0.6 … −0.3 V: signed contrast positive (z ≈ +10, ΔI ≈ +5–10 pA). The current is negative
+    here, so the defect carries *less* current in magnitude: the reverse current also switches on
+    later at the defect (corrected Dec 17; an earlier draft called this "enhanced");
   - −1.6 … −0.8 V and ~0 V: hidden (|z| < 3);
-  - −2.0 … −1.7 V: suppressed again (D0 shows a dark core with a bright rim at −2 V).
+  - −2.0 … −1.7 V: signed contrast negative, i.e. |I| is *larger* at the defect (D0 +26 ± 6 % at
+    −2 V): the only bias range with excess defect current (see step 5).
 - **Hysteresis**: the down sweep (DS1) carries more current than the up sweep (DS2) at
   positive bias, on defect and background alike → time/tip-state drift; contrast ΔI agrees
   between sweeps within the error bars.
@@ -104,11 +108,113 @@ Python env: the project `.venv` (numpy, scipy, scikit-image, matplotlib, igor2).
 - 42 of 81 windows agree: centre (80, 92) px ± 0.25 nm, half-width **3.04 nm** (A's D0: 3.02 nm).
   Agreeing windows: −1.1 … −0.1 V and +0.6 … +2.0 V. Same defect type as in A, possibly the same
   defect (B's stage offset is ~37 nm from A's; unproven after 1.5 h of drift).
-- Contrast: suppressed at +1 … +2 V (ΔI ≈ −0.5 nA at +2 V), enhanced at −0.6 … −0.3 V, hidden at
+- Contrast: suppressed at +1 … +2 V (ΔI ≈ −0.5 nA at +2 V), positive signed contrast (smaller |I|) at −0.6 … −0.3 V, hidden at
   −2.0 … −0.9 V and −0.1 … +0.9 V. The hidden bands are wider than in A: with no defect-free area,
   the visibility noise is measured on the whole frame, defect included (conservative).
 
+## Spectroscopy (`spectro.py`; figs/spectro_*.png, pixelmap_*.png, results/spectro_*.json)
+**Sign note.** `track.py` reports the signed contrast (I_def − I_bg)/|I_bg|. At negative bias the
+current is negative, so a positive contrast means a *smaller* current magnitude. Below, everything
+is in terms of ρ = I_def/I_bg (ρ > 1: more current at the defect, for either polarity).
+
+- **Tip-independent comparison.** Tip-state changes multiply defect and background current alike,
+  so ρ is formed per scan and then averaged. From it: NDC_def − NDC_bg = V·d ln ρ/dV
+  (NDC = (dI/dV)/(I/V), normalised conductance) and the shift of the defect I–V along the bias
+  axis, ΔV = −ln ρ / (d ln|I_bg|/dV). Errors: bootstrap over the ~4 scans per bias (2000 draws,
+  × √(n/(n−1))). dI/dV: Savitzky–Golay, 5 points, 2nd order.
+- **Bias ranges** (≥ 2σ on ≥ 2 neighbouring biases):
+
+  | defect | excess current (ρ > 1) | suppressed (ρ < 1) | ln ρ at −2 V | ln ρ at +1 V |
+  |---|---|---|---|---|
+  | A D0 | −2.0 … −1.8 V | −0.5 … −0.4, +0.5 … +2.0 V | +0.24 ± 0.05 | −0.47 ± 0.04 |
+  | A D1 | −2.0 … −1.6 V | +0.6 … +2.0 V | +0.09 ± 0.02 | −0.86 ± 0.02 |
+  | B D0 | −2.0 … −1.9 V | −0.5 … −0.4, +0.8 … +2.0 V | +0.04 ± 0.01 | −0.57 ± 0.04 |
+
+  Excess normalised conductance at the defect at −2 V: +1.8 ± 0.9 (D0), +0.9 ± 0.4 (D1),
+  +0.3 ± 0.2 (B). **Candidate range for defect-state-assisted conduction: sample bias ≲ −1.7 V**,
+  where the reverse current leaves its plateau earlier at the defect. The range ends at the edge
+  of the sweep, so no peak position can be given. This is a conduction signature, not proof of an
+  in-gap state (no dI/dV peak inside a flat gap is resolved).
+- **Plateau, −1.5 … −0.8 V:** ρ = 1 within 0.2–0.6 % for all defects, at −30 … −36 pA. A current
+  that does not depend on position is not set by the local tip–sample junction (it is limited
+  elsewhere in the circuit). "Hidden" there says nothing about the defect's states.
+- **Forward bias:** the defect I–V is shifted to higher bias. Disk average: ΔV = +0.08 V (D0,
+  single-bias error 0.13 V), +0.18 V (D1, 0.2 V), +0.10 ± 0.05 V (B). Onset map (bias at which the
+  aligned current crosses 100 pA): defect cores +0.19 V (D0) and +0.30 V (D1) above the background
+  (0.66 V, spatial sd 0.05 V); B core +0.17 V above the frame median. The absolute onset differs
+  between A and B (0.66 vs 1.11 V, later session, other tip state); only differences within one
+  group are meaningful.
+- **Unsupervised pixel map** (no positions used): aligned z-cube, 41 biases per pixel → arcsinh →
+  PCA (2 components hold 92 % in A, 90 % in B) → k-means, k by silhouette. A: k = 3; one class
+  (13 % of the area) contains both disks completely, the other two split the background into a left
+  and a right half along a slow current gradient (|z| ≲ 2, not a defect). B: k = 2, defect vs rest.
+  The detected defects are thus recovered by an independent method, as one spectral class.
+- **Halo — the annulus is not true background.** Radial profile of ln(I(r)/I_far) at +1 … +2 V
+  (far field ≥ 6 r): core −0.57 (D0) and −0.97 (D1), i.e. −43 % and −62 %; the 1.5–2.5 r annulus
+  is still at −0.20 and −0.24 (−18 %, −21 %). The current returns to within 5 % of the far field
+  only at 16 nm (D0) and 10 nm (D1). So the disk-vs-annulus contrasts above *underestimate* the
+  contrast to the undisturbed surface, and each defect disturbs an area ~5× its half-width radius
+  (as expected for a charged defect bending the bands around it; interpretation, not tested).
+  In B (10 nm field) the whole frame lies inside this halo.
+- **Far-field background (group A; `spectro.py A far`, figs/spectro_A_far.png).** Background =
+  pixels ≥ 6 r from every defect, on the scan lines that cross the defect disk (line offsets and
+  gain jumps still cancel). Current of the defect relative to the undisturbed surface, from ln ρ:
+
+  | bias | D0 annulus | D0 far field | D1 annulus | D1 far field |
+  |---|---|---|---|---|
+  | −2.0 V | +26 ± 6 % | +77 ± 28 % | +10 ± 2 % | +16 ± 1 % |
+  | −0.5 V | −13 ± 6 % | −21 ± 8 % | −31 ± 8 % | −35 ± 10 % |
+  | +1.0 V | −38 ± 2 % | −59 ± 2 % | −58 ± 1 % | −69 ± 1 % |
+  | +2.0 V | −20 ± 3 % | −35 ± 1 % | −38 ± 2 % | −48 ± 2 % |
+
+  The contrast against the far field is 1.2–3 times the annulus value, and the forward bias shift
+  roughly doubles (D0 +0.20 V, D1 +0.28 V, weighted over +0.5 … +2 V; single-bias errors 0.2–0.3 V).
+  Excess normalised conductance at −2 V: +5.3 ± 2.7 (D0), +1.3 ± 0.3 (D1).
+  **Systematic:** in the plateau, where the annulus gives ρ = 1, the far field gives ln ρ = −0.027
+  (D0) and +0.012 (D1): the slow current gradient across the field enters at the 1–3 % level.
+  Far-field contrasts below ~3 % are therefore not meaningful; the automatic ranges
+  "suppressed −1.5 … −0.7 V" (D0) and "excess down to −0.9 V" (D1) in the JSON are this gradient.
+  The annulus remains the better null test, the far field the better amplitude.
+- **Same defect type?** ln ρ(V) of D0 and D1: correlation 0.98; D1 = 1.67 × D0. Identical curves
+  are rejected (χ² = 900, 31 biases); a pure scaling fits marginally (χ² = 50, 30 dof, p = 0.012):
+  D1 is stronger at forward bias but weaker at −2 V. Same bias pattern, different strength; with
+  three defects no classifier is trained.
+
+## Transfer test on another bias-series dataset (`transfer/kpfm_test.py`; transfer/out/)
+The challenge asks whether the method transfers to other bias-dependent scanning-probe data. No open
+C-AFM bias series on a 2D material was found; the closest public set is a **KPFM gate-bias series**:
+J. Heath et al., data for *Appl. Phys. Lett.* 129, 013101 (2026), Zenodo
+[10.5281/zenodo.23608186](https://doi.org/10.5281/zenodo.23608186), CC BY-NC 4.0 (not copied into
+this repo). Sample E: 40 Asylum `.ibw` maps (128 × 64 px, 6 × 3 µm) of one WSe₂ transistor, surface
+potential at gate biases −2.65 … +2.75 V, bias in the same note field (`SurfaceVoltage`).
+```
+curl -L -o Data.zip "https://zenodo.org/records/23608186/files/Data.zip?download=1" && unzip Data.zip
+python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/SampleE" "<Data>/data used in graphs.xlsx" transfer/out
+```
+- **Reused:** loading by bias from the note field, alignment of all frames, per-pixel bias spectra →
+  PCA → k-means (step e of `spectro.py`), signal-vs-bias curve per region.
+- **Changed:** frames are registered on the height channel (phase correlation), which has features
+  here; in the C-AFM data it has none. Only a retrace pass exists, so the trace/retrace z-map and
+  the defect detection of `track.py` do not apply, and the sample has no point defects. Detection
+  and I–V extraction are therefore **not** tested by this set.
+- **Alignment:** drift 185 nm (y) × 202 nm (x) over the series, in three jumps between scan
+  sessions; correlation of the height with the median image rises from 0.85 to 0.94.
+- **Regions vs the authors' values** (their sheet lists the potential of WSe₂, graphene contact and
+  gate per file; 40 files matched by number). Two principal components hold 95 %. The silhouette
+  picks k = 2 (gate-coupled vs screened area), which does not separate WSe₂ from graphene. From
+  k = 5 each of the three regions has its own class:
+
+  | region | rms difference | range of the reference | dV/dV_gate, class vs authors |
+  |---|---|---|---|
+  | WSe₂ | 0.07 V | 0.85 V | 0.17 vs 0.17 |
+  | graphene | 0.03 V | 0.31 V | −0.01 vs −0.01 |
+  | gate | 0.14 V | 5.3 V | 0.91 vs 0.96 |
+
+  k = 5 and the class-to-region assignment were chosen with the reference in hand, so this is a
+  consistency check, not a blind result. The bias in the file notes differs from the listed gate
+  bias by up to 0.4 V in the second block of files (the authors apply a shift there).
+
 ## Open
-- Normalised dI/dV, (dI/dV)/(I/V), defect classification.
+- Extend the sweep below −2 V to see whether the excess at ≲ −1.7 V is a peak or an onset.
 - A ~1.5 px step in the drift at the DS1→DS2 boundary (frame 80) is taken as real (absolute
   matches on both sides agree); the smoothness prior is not cut there.
