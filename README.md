@@ -72,10 +72,12 @@ pip install -r requirements.txt
 ./run_all.sh
 ```
 `run_all.sh` downloads the raw files from the public Box folder (`get_data.py`, 327 files, 702 MB,
-about 3 min), packs them and runs every step below; the analysis itself takes under 3 min on 4 cores.
+about 3 min), packs them and runs every step below; packing and analysis take about 9 min on
+4 cores, of which 5 min are the simulated series.
 Set `MOS2_DATA` to reuse an existing copy of the raw files and `PYTHON` to choose the interpreter.
-Tested on Dec 17 in a clean clone without any result files: all values in `results/*.json` and the
-drift and I–V arrays come out identical to the committed ones (Python 3.12, versions in
+Tested on Dec 17 in a clean clone without any result files (last time at commit `70e2271`, with the
+raw files reused through `MOS2_DATA`): all 16 `results/**/*.json` files and all arrays in
+`results/*.npz` come out identical to the committed ones (Python 3.12, versions in
 `requirements.txt`).
 
 ## Pipeline
