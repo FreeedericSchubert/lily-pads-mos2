@@ -20,6 +20,7 @@ done
 step "5/6 spectroscopy, area A, far-field background"; "$PY" spectro.py A far
 step "6/6 dashboard tables, checks and summary figure"
 "$PY" export_dashboard.py
+"$PY" drift.py A cut; "$PY" drift.py B cut   # test variant for checks.py: prior cut at the pause between sweeps
 "$PY" checks.py
 "$PY" diode.py A; "$PY" diode.py B
 "$PY" paper/summary_fig.py

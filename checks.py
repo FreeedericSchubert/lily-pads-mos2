@@ -12,6 +12,9 @@
    D0 in A (same half-width). If they agree, D0's known step from that ring to the far field
    is what B's field of view misses.
 
+4. Is the drift step at the pause between the two sweeps real, and does it matter that the
+   smoothness prior runs across it? Compared with the variant in which the prior is cut there.
+
 Usage: python checks.py -> results/checks.json, figs/checks.png
 """
 import os, json, itertools, warnings
@@ -198,6 +201,61 @@ def halo():
     return out, (r, pA, eA, pB, eB, p1, e1)
 
 
+def drift_step():
+    """Step of the drift at pauses of the acquisition (dataset boundaries): default solution vs the
+    variant with the smoothness prior cut there (drift.py g cut), and the directly matched step."""
+    out = {}
+    for g in "AB":
+        if not os.path.exists(res(f"drift_{g}_cut.npz")):
+            continue
+        a, c = np.load(res(f"drift_{g}.npz")), np.load(res(f"drift_{g}_cut.npz"))
+        px, t = float(a["px_nm"]), a["t_min"]
+        k = int(a["pauses"][0])
+        d = (c["shift"] - c["shift"][int(c["ref_frame"])]) - (a["shift"] - a["shift"][int(a["ref_frame"])])
+        dist = np.hypot(*d.T) * px
+        m = a["rel_across_pauses"]
+        direct = m[(m[:, 0] == k) & (m[:, 1] == k + 1)]
+        step = lambda z: (z["shift"][k + 1] - z["shift"][k]) * px
+        rate = np.hypot(*np.ptp(a["shift"], 0)) * px / t[-1]
+        out[g] = dict(pause_after_frame=k, pause_min=round(float(t[k + 1] - t[k]), 2), usual_step_min=round(float(np.median(np.diff(t))), 2),
+                      step_nm_default=[round(float(v), 3) for v in step(a)], step_nm_prior_cut=[round(float(v), 3) for v in step(c)],
+                      step_nm_direct_match=[round(float(v) * px, 3) for v in direct[0, 2:]] if len(direct) else None,
+                      n_matches_across_pause=int(len(m)), step_size_nm=round(float(np.hypot(*step(a))), 3),
+                      mean_drift_rate_nm_per_min=round(float(rate), 3),
+                      rate_during_pause_nm_per_min=round(float(np.hypot(*step(a)) / (t[k + 1] - t[k])), 3),
+                      position_change_by_cut_nm=dict(max=round(float(dist.max()), 3), median=round(float(np.median(dist)), 4),
+                                                     n_frames_above_0p1nm=int((dist > 0.1).sum()),
+                                                     max_drift_sigma_nm=round(float(np.nanmax(np.sqrt(2) * a["sigma"] * px)), 3)),
+                      cv_rms_nm=dict(default=round(float(a["cv"][:, 1].min()), 3), prior_cut=round(float(c["cv"][:, 1].min()), 3)))
+        print(f"  {g}:", out[g])
+    return out
+
+
+def reverse_edge():
+    """Peak or onset below -1.7 V? What the sweep (ending at -2.0 V) can say: is ln rho still
+    accelerating at its last points? Second difference at -1.9 V (independent scans per bias, so
+    the errors add in quadrature), the increments per 0.1 V, and the e-folding bias of ln rho."""
+    out = {}
+    for name, f, k in (("A D0 annulus", "spectro_A.npz", 0), ("A D1 annulus", "spectro_A.npz", 1),
+                       ("A D0 far field", "spectro_A_far.npz", 0), ("A D1 far field", "spectro_A_far.npz", 1),
+                       ("B annulus", "spectro_B.npz", 0)):
+        z = np.load(res(f)); ub = np.round(z["bias"], 1)
+        y, e = z[f"D{k}_lnrho"], z[f"D{k}_lnrho_err"]
+        i = [int(np.where(ub == v)[0][0]) for v in (-2.0, -1.9, -1.8, -1.7, -1.6)]
+        curv = y[i[0]] - 2 * y[i[1]] + y[i[2]]
+        ecurv = np.sqrt(e[i[0]] ** 2 + 4 * e[i[1]] ** 2 + e[i[2]] ** 2)
+        inc = [float(y[i[j]] - y[i[j + 1]]) for j in range(4)]                 # towards -2 V first
+        m = [j for j in i[:4] if y[j] > 0]
+        efold = float(-1 / np.polyfit(ub[m], np.log(y[m]), 1)[0]) if len(m) >= 3 else None
+        out[name] = dict(lnrho={f"{ub[j]:+.1f}": [round(float(y[j]), 3), round(float(e[j]), 3)] for j in i},
+                         increment_per_0p1V_from_m2p0=[round(v, 3) for v in inc],
+                         second_difference_at_m1p9=[round(float(curv), 3), round(float(ecurv), 3)],
+                         curvature_over_error=round(float(curv / ecurv), 1),
+                         efolding_bias_V=round(efold, 3) if efold else None)
+        print(f"  {name}: increments {out[name]['increment_per_0p1V_from_m2p0']}  curvature {curv:+.3f} ± {ecurv:.3f}  e-fold {efold}")
+    return out
+
+
 def main():
     print("1. robustness of the detection (area A)")
     rob, par = robustness()
@@ -205,8 +263,12 @@ def main():
     sim, (a, b) = similarity()
     print("3. halo: what area B misses")
     hal, (r, pA, eA, pB, eB, p1, e1) = halo()
+    print("4. drift step at the pause between the two sweeps")
+    dstep = drift_step()
+    print("5. reverse-bias edge: is the excess still accelerating at -2 V?")
+    edge = reverse_edge()
     with open(res("checks.json"), "w") as f:
-        json.dump(dict(robustness=rob, similarity_B_vs_A=sim, halo_area_B=hal), f, indent=1)
+        json.dump(dict(robustness=rob, similarity_B_vs_A=sim, halo_area_B=hal, drift_step_at_pause=dstep, reverse_bias_edge=edge), f, indent=1)
 
     fig, ax = plt.subplots(1, 3, figsize=(16, 4.4))
     grid = np.array([[np.mean([(o["recovered"] == 2 and o["extra"] == 0) for o in par if o["sigma_nm"] == s and o["z_det"] == zd])

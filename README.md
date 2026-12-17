@@ -62,7 +62,8 @@ python drift.py A ; python drift.py B
 python track.py A ; python track.py B
 python spectro.py A ; python spectro.py B   # dI/dV, normalised conductance, pixel-spectrum map
 python spectro.py A far                     # same, background = far field instead of annulus
-python checks.py                            # robustness of the detection, B vs A, halo of B
+python drift.py A cut ; python drift.py B cut   # test variant for checks.py (prior cut at the pause)
+python checks.py                            # robustness, B vs A, halo of B, drift step, reverse-bias edge
 python diode.py A ; python diode.py B       # diode reading of the forward-bias I-V
 python paper/summary_fig.py                 # figure of the 2-page summary (paper/summary.tex)
 ```
@@ -288,6 +289,19 @@ V = n·kT/q·ln(I/I₀) + R_s·I, fitted per sweep to defect, annulus and far fi
   either, its core is at −57 … −59 % of the undisturbed surface, not −47 %; contrasts measured
   inside B are low by about that step at every bias where the halo is present.
 
+- **Drift step at the pause between the two sweeps (part 4).** Between DS1 and DS2 the scan
+  stopped for 1.6 min (a normal frame step is 0.3 min). The drift solution has a step of 0.63 nm
+  there (0.47 nm in y, 0.41 nm in x; about 1.5 px each). It is real: three frame-to-frame matches
+  span the pause (both sides are at −2 V, where the defects are visible), and the direct match of
+  the two neighbouring frames gives 0.75 / 0.42 nm. The stage offsets in the file headers are
+  identical, so nobody moved the sample; the drift during the pause was 0.40 nm/min against
+  0.16 nm/min on average, as expected when a scanner is stopped and restarted.
+  The smoothness prior runs across the pause and rounds the step a little. With the prior cut
+  there (`python drift.py A cut`) the step is 0.80 nm (0.62 / 0.50); positions change by at most
+  0.23 nm (the largest 1σ of the drift itself), by more than 0.1 nm in 21 of 163 frames, median
+  0.03 nm, and the cross-validated error is the same (0.121 vs 0.122 nm). The default is kept.
+  Area B has no step at its pause (0.11 nm, the mean drift rate).
+
 ## Transfer test on another bias-series dataset (`transfer/kpfm_test.py`; transfer/out/)
 The challenge asks whether the method transfers to other bias-dependent scanning-probe data. No open
 C-AFM bias series on a 2D material was found; the closest public set is a **KPFM gate-bias series**:
@@ -323,6 +337,10 @@ python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/Sample
   bias by up to 0.4 V in the second block of files (the authors apply a shift there).
 
 ## Open
-- Extend the sweep below −2 V to see whether the excess at ≲ −1.7 V is a peak or an onset.
-- A ~1.5 px step in the drift at the DS1→DS2 boundary (frame 80) is taken as real (absolute
-  matches on both sides agree); the smoothness prior is not cut there.
+- **Peak or onset below −1.7 V: not decidable from this sweep** (`checks.py`, part 5). In area A
+  the excess keeps growing up to the last point: ln ρ rises by 0.029, 0.045, 0.061, 0.081 per
+  0.1 V step towards −2.0 V for D0 (e-folding bias 0.15–0.21 V for both defects), with no sign of a
+  turnover. The curvature at −1.9 V is not significant (+0.02 ± 0.11 for D0, +0.02 ± 0.04 for D1),
+  so neither "still accelerating" nor "levelling off" can be claimed. In area B the last step is
+  slightly negative (curvature −0.05 ± 0.04, 1.1 σ). Settling this needs data: a sweep extended to
+  about −2.5 V. This is a request to the data owners, not something the analysis can supply.

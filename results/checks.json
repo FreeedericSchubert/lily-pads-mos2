@@ -430,5 +430,251 @@
    "vs_far_if_halo_like_D1": -56.6,
    "vs_far_if_halo_like_D0": -58.8
   }
+ },
+ "drift_step_at_pause": {
+  "A": {
+   "pause_after_frame": 80,
+   "pause_min": 1.57,
+   "usual_step_min": 0.31,
+   "step_nm_default": [
+    0.47,
+    0.413
+   ],
+   "step_nm_prior_cut": [
+    0.62,
+    0.497
+   ],
+   "step_nm_direct_match": [
+    0.746,
+    0.418
+   ],
+   "n_matches_across_pause": 3,
+   "step_size_nm": 0.626,
+   "mean_drift_rate_nm_per_min": 0.156,
+   "rate_during_pause_nm_per_min": 0.4,
+   "position_change_by_cut_nm": {
+    "max": 0.23,
+    "median": 0.0252,
+    "n_frames_above_0p1nm": 21,
+    "max_drift_sigma_nm": 0.227
+   },
+   "cv_rms_nm": {
+    "default": 0.121,
+    "prior_cut": 0.122
+   }
+  },
+  "B": {
+   "pause_after_frame": 81,
+   "pause_min": 1.52,
+   "usual_step_min": 0.3,
+   "step_nm_default": [
+    -0.071,
+    -0.081
+   ],
+   "step_nm_prior_cut": [
+    -0.079,
+    -0.086
+   ],
+   "step_nm_direct_match": [
+    -0.003,
+    0.11
+   ],
+   "n_matches_across_pause": 9,
+   "step_size_nm": 0.108,
+   "mean_drift_rate_nm_per_min": 0.063,
+   "rate_during_pause_nm_per_min": 0.071,
+   "position_change_by_cut_nm": {
+    "max": 0.048,
+    "median": 0.0078,
+    "n_frames_above_0p1nm": 0,
+    "max_drift_sigma_nm": 0.233
+   },
+   "cv_rms_nm": {
+    "default": 0.13,
+    "prior_cut": 0.139
+   }
+  }
+ },
+ "reverse_bias_edge": {
+  "A D0 annulus": {
+   "lnrho": {
+    "-2.0": [
+     0.235,
+     0.047
+    ],
+    "-1.9": [
+     0.153,
+     0.043
+    ],
+    "-1.8": [
+     0.092,
+     0.043
+    ],
+    "-1.7": [
+     0.047,
+     0.028
+    ],
+    "-1.6": [
+     0.018,
+     0.017
+    ]
+   },
+   "increment_per_0p1V_from_m2p0": [
+    0.081,
+    0.061,
+    0.045,
+    0.029
+   ],
+   "second_difference_at_m1p9": [
+    0.02,
+    0.108
+   ],
+   "curvature_over_error": 0.2,
+   "efolding_bias_V": 0.188
+  },
+  "A D1 annulus": {
+   "lnrho": {
+    "-2.0": [
+     0.094,
+     0.02
+    ],
+    "-1.9": [
+     0.047,
+     0.019
+    ],
+    "-1.8": [
+     0.022,
+     0.01
+    ],
+    "-1.7": [
+     0.025,
+     0.011
+    ],
+    "-1.6": [
+     0.013,
+     0.004
+    ]
+   },
+   "increment_per_0p1V_from_m2p0": [
+    0.047,
+    0.026,
+    -0.003,
+    0.013
+   ],
+   "second_difference_at_m1p9": [
+    0.021,
+    0.044
+   ],
+   "curvature_over_error": 0.5,
+   "efolding_bias_V": 0.212
+  },
+  "A D0 far field": {
+   "lnrho": {
+    "-2.0": [
+     0.572,
+     0.159
+    ],
+    "-1.9": [
+     0.315,
+     0.111
+    ],
+    "-1.8": [
+     0.157,
+     0.09
+    ],
+    "-1.7": [
+     0.081,
+     0.056
+    ],
+    "-1.6": [
+     0.01,
+     0.021
+    ]
+   },
+   "increment_per_0p1V_from_m2p0": [
+    0.257,
+    0.158,
+    0.076,
+    0.071
+   ],
+   "second_difference_at_m1p9": [
+    0.099,
+    0.287
+   ],
+   "curvature_over_error": 0.3,
+   "efolding_bias_V": 0.153
+  },
+  "A D1 far field": {
+   "lnrho": {
+    "-2.0": [
+     0.151,
+     0.011
+    ],
+    "-1.9": [
+     0.085,
+     0.025
+    ],
+    "-1.8": [
+     0.054,
+     0.02
+    ],
+    "-1.7": [
+     0.037,
+     0.014
+    ],
+    "-1.6": [
+     0.025,
+     0.007
+    ]
+   },
+   "increment_per_0p1V_from_m2p0": [
+    0.066,
+    0.031,
+    0.016,
+    0.013
+   ],
+   "second_difference_at_m1p9": [
+    0.035,
+    0.055
+   ],
+   "curvature_over_error": 0.6,
+   "efolding_bias_V": 0.214
+  },
+  "B annulus": {
+   "lnrho": {
+    "-2.0": [
+     0.04,
+     0.008
+    ],
+    "-1.9": [
+     0.049,
+     0.02
+    ],
+    "-1.8": [
+     0.012,
+     0.008
+    ],
+    "-1.7": [
+     0.001,
+     0.005
+    ],
+    "-1.6": [
+     0.001,
+     0.003
+    ]
+   },
+   "increment_per_0p1V_from_m2p0": [
+    -0.009,
+    0.037,
+    0.011,
+    0.0
+   ],
+   "second_difference_at_m1p9": [
+    -0.046,
+    0.041
+   ],
+   "curvature_over_error": -1.1,
+   "efolding_bias_V": 0.087
+  }
  }
 }

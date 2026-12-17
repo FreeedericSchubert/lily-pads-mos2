@@ -28,7 +28,7 @@ def disks(a, col):
 a = ax[0, 0]
 im = a.imshow(de["score"], cmap="magma", vmin=0, vmax=120, extent=ext)
 plt.colorbar(im, ax=a, fraction=0.046, pad=0.03)
-disks(a, "c"); a.set_title("(a) detection score, 163 frames, 86 nm field")
+disks(a, "c"); a.set_title("(a) detection score, 86 nm field", loc="left")
 
 a = ax[0, 1]
 t, s, sg = dr["t_min"], dr["shift"] * px, dr["sigma"] * px
@@ -36,14 +36,14 @@ for j, (lab, col) in enumerate((("y", "C0"), ("x", "C1"))):
     a.plot(t, s[:, j], color=col, label=lab)
     a.fill_between(t, s[:, j] - 3 * sg, s[:, j] + 3 * sg, color=col, alpha=0.3, lw=0)
 a.set_xlabel("time [min]"); a.set_ylabel("drift [nm]"); a.legend()
-a.set_title("(b) drift, band = ±3σ (σ ≤ 0.23 nm)")
+a.set_title("(b) drift ± 3σ (σ ≤ 0.23 nm)", loc="left")
 
 a = ax[0, 2]
 ub = sp["bias"]
 a.plot(ub, sp["D0_Ib"] * 1e9, "o", ms=2.5, mfc="none", color="C1", label="background (annulus)")
 a.plot(ub, sp["D0_Id"] * 1e9, "o", ms=2.5, color="C0", label="defect D0")
 a.set_yscale("symlog", linthresh=0.02); a.set_xlabel("sample bias [V]"); a.set_ylabel("I [nA]"); a.legend()
-a.set_title("(c) I–V of defect D0 and its background")
+a.set_title("(c) I–V, defect D0 and background", loc="left")
 
 a = ax[1, 0]
 for k, col in ((0, "C0"), (1, "C3")):
@@ -55,12 +55,12 @@ a.axvspan(-2.05, -1.7, color="C2", alpha=0.15, lw=0)
 a.axvspan(-1.5, -0.8, color="gray", alpha=0.15, lw=0)
 a.text(-1.15, 0.42, "plateau", ha="center", fontsize=5.5, color="0.3"); a.text(-1.88, -1.05, "excess", ha="center", fontsize=5.5, color="C2", rotation=90)
 a.set_xlabel("sample bias [V]"); a.set_ylabel("ln(I$_{def}$/I$_{bg}$)"); a.legend(ncol=1, loc="upper right")
-a.set_title("(d) defect/background ratio (tip-independent)")
+a.set_title("(d) defect/background ratio", loc="left")
 
 a = ax[1, 1]
 cm = plt.get_cmap("tab10", 10)
 a.imshow(np.ma.masked_less(sp["labmap"], 0), cmap=cm, vmin=-0.5, vmax=9.5, extent=ext, interpolation="nearest")
-disks(a, "w"); a.set_title("(e) k-means on pixel bias spectra (k = 3)")
+disks(a, "w"); a.set_title("(e) k-means on pixel bias spectra", loc="left")
 
 a = ax[1, 2]
 if tr is None:
@@ -71,7 +71,8 @@ else:
     for j, (nm, mk, col) in enumerate((("WSe$_2$", "x", "C0"), ("graphene", "+", "C2"), ("gate", "^", "C1"))):
         a.plot(b[o], spec[rc[j], o], "-", color=col, label=f"class: {nm}")
         a.plot(ref[:, 0], ref[:, j + 1], mk, color="k", ms=3.5, mew=0.6, mfc="none", label=f"authors: {nm}")
-    a.set_xlabel("gate bias [V]"); a.set_ylabel("surface potential [V]"); a.legend(ncol=2, loc="lower right", columnspacing=0.8, handletextpad=0.3)
-a.set_title("(f) transfer: KPFM gate series, WSe$_2$ FET")
+    a.set_xlabel("gate bias [V]"); a.set_ylabel("surface potential [V]"); a.legend(ncol=1, loc="upper left", fontsize=5.5, handletextpad=0.3, labelspacing=0.25)
+a.set_title("(f) transfer: KPFM, WSe$_2$ FET", loc="left")
 fig.tight_layout(pad=0.4, w_pad=0.8, h_pad=0.8)
-fig.savefig(os.path.join(R, "paper", "summary_fig.pdf")); fig.savefig(os.path.join(R, "paper", "summary_fig.png"), dpi=130)
+for ext_, kw in ((".pdf", {}), (".png", {"dpi": 130})):
+    fig.savefig(os.path.join(R, "paper", "summary_fig" + ext_), bbox_inches="tight", pad_inches=0.06, **kw)

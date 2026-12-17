@@ -14,7 +14,8 @@ Every match is a cross-correlation peak searched only in a window around the cur
 estimate (drift is slow; the global maximum often sits on stripe artefacts), kept only
 if its normalised cross-correlation (NCC) is high. Solve, drop >4 sigma outliers, redo.
 
-Usage: python drift.py A|B   -> results/drift_{g}.npz, figs/drift_{g}.png
+Usage: python drift.py A|B [cut]  -> results/drift_{g}.npz, figs/drift_{g}.png
+       ('cut': test variant, smoothness prior cut at pauses in the acquisition -> drift_{g}_cut.*)
 """
 import os, sys
 import numpy as np
@@ -77,6 +78,15 @@ def lattice_bandpass(im, px_nm):
 
 
 # ---------- solver ----------
+BREAKS = set()   # frames k after which the smoothness prior is cut (between k and k+1); empty by default
+
+
+def find_pauses(t):
+    """Frames followed by a pause: time step > 3 x the median step (scanning stopped and restarted)."""
+    dt = np.diff(t)
+    return [int(k) for k in np.where(dt > 3 * np.median(dt))[0]]
+
+
 def design(n, t, obs, s_smooth, ref_frame):
     """Weighted design matrix and right-hand side of the pose graph."""
     rows, rhs, w = [], [], []
@@ -86,6 +96,8 @@ def design(n, t, obs, s_smooth, ref_frame):
             r[i] = -1
         rows.append(r); rhs.append(dvec); w.append(1 / sig)
     for i in range(1, n - 1):                # second difference, time-aware
+        if (i - 1) in BREAKS or i in BREAKS:  # prior cut across a pause (test mode 'cut')
+            continue
         h1, h2 = t[i] - t[i - 1], t[i + 1] - t[i]
         r = np.zeros(n)
         r[i - 1], r[i], r[i + 1] = 2 / (h1 * (h1 + h2)), -2 / (h1 * h2), 2 / (h2 * (h1 + h2))
@@ -146,8 +158,14 @@ def residuals(p, obs):
     return np.array([np.linalg.norm(d - (p[j] - (p[i] if i >= 0 else 0))) / s for i, j, d, s in obs])
 
 
-def main(g):
+def main(g, cut=False):
+    """cut=True: test variant with the smoothness prior cut at every pause -> results/drift_{g}_cut.npz."""
     d = load_group(g)
+    sfx = "_cut" if cut else ""
+    BREAKS.clear()
+    if cut:
+        BREAKS.update(find_pauses(d["t_min"]))
+        print("  smoothness prior cut after frames", sorted(BREAKS))
     n = len(d["bias"]); t = d["t_min"]; px = d["px_nm"]; fr = np.arange(n)
     F = np.array([xgrad_feature(c.mean(0), px) for c in d["cur"]])
     use_lat = px < LATTICE_NM / 4
@@ -220,7 +238,11 @@ def main(g):
             if i >= 0:
                 support[i] += 1
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
-    np.savez(os.path.join(HERE, "results", f"drift_{g}.npz"), shift=p, support=support, sigma=sigma, s_smooth_nm=best[0], cv=np.array(cv),
+    # relative matches that span a pause: the directly measured step there (rows: i, j, dy, dx in px)
+    pauses = find_pauses(t)
+    across = np.array([[i, j, dv[0], dv[1]] for (i, j, dv, s), k in zip(obs, keep)
+                       if k and i >= 0 and any(i <= b < j for b in pauses)]).reshape(-1, 4)
+    np.savez(os.path.join(HERE, "results", f"drift_{g}{sfx}.npz"), pauses=np.array(pauses), rel_across_pauses=across, shift=p, support=support, sigma=sigma, s_smooth_nm=best[0], cv=np.array(cv),
              ref_frame=ref_frame, bias=d["bias"], t_min=t, ref=ref, px_nm=px)
 
     fig, ax = plt.subplots(3, 1, figsize=(9, 7.5), sharex=True)
@@ -241,7 +263,7 @@ def main(g):
     ax2.set_xlabel("bias [V]")
     fig.suptitle(f"group {g}: drift (px = {px:.3f} nm), range {np.ptp(p, 0).round(1)} px"
                  + (" — lattice + defects" if use_lat else " — defects"))
-    fig.tight_layout(); fig.savefig(os.path.join(HERE, "figs", f"drift_{g}.png"), dpi=90)
+    fig.tight_layout(); fig.savefig(os.path.join(HERE, "figs", f"drift_{g}{sfx}.png"), dpi=90)
     r = residuals(p + p0, obs)
     for k in ("abs", "rel", "lat"):
         m = keep & (kind == k)
@@ -252,4 +274,4 @@ def main(g):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], len(sys.argv) > 2 and sys.argv[2] == "cut")
