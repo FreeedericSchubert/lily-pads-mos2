@@ -3,7 +3,7 @@
 ML for Microscopy Hackathon 3, challenge 1.24 (data: K. Sutherland, UC Merced).
 *AI-assisted (Claude); numbers come from the files in `results/`.*
 
-**Summary (2 pages): [paper/summary.pdf](paper/summary.pdf)** · run everything: `./run_all.sh`
+**Summary (2 pages): [paper/summary.pdf](paper/summary.pdf)** · supporting information (methods, all figures): [paper/si.pdf](paper/si.pdf) · run everything: `./run_all.sh`
 
 ![summary figure](paper/summary_fig.png)
 

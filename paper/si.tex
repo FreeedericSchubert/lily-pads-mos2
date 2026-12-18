@@ -1,0 +1,273 @@
+% Supporting information for summary.tex. Written with AI assistance (Claude) from this repository;
+% every number traces to a file in results/ or transfer/out/.
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\graphicspath{{../figs/}{../transfer/out/}}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize Lily Pads on MoS$_2$ -- Supporting information}
+\fancyhead[R]{\footnotesize Team FF (Frogs Forever) \textperiodcentered{} AI-assisted}
+\fancyfoot[C]{\footnotesize\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Lily Pads on MoS$_2$: supporting information}\\[4pt]
+{\small ML for Microscopy Hackathon 3, challenge 1.24 \quad
+Code and all results: \href{https://github.com/FreeedericSchubert/lily-pads-mos2}{github.com/FreeedericSchubert/lily-pads-mos2}}
+\end{center}
+
+This document collects the methods and figures behind the 2-page summary. Each section names the script that
+produces its numbers; \texttt{./run\_all.sh} regenerates all of them from the raw data.
+
+\section{Data}
+327 Asylum Research \texttt{.ibw} files, $256\times256$ pixels, contact-mode C-AFM with height, deflection, Z sensor
+and current channels, each as trace and retrace. The sample bias is read from the note field
+\texttt{SurfaceVoltage}: \qty{-2.0}{\volt} to \qty{+2.0}{\volt} in \qty{0.1}{\volt} steps, two scans per bias.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}llllll@{}}\toprule
+Area & Datasets & Field & Pixel & Sweeps & Frames\\\midrule
+A & DS1 + DS2 & \qty{86}{\nano\metre} & \qty{0.336}{\nano\metre} & DS1 $+2\to-2$\,V, DS2 $-2\to+2$\,V & 163\\
+B & DS3 + DS4 & \qty{10}{\nano\metre} & \qty{0.039}{\nano\metre} & DS3 $+2\to-2$\,V, DS4 $-2\to+2$\,V & 164\\\bottomrule
+\end{tabular}
+\caption{The two imaged areas. Each pair of datasets images the same area and is processed as one movie of about
+\qty{52}{\minute}. DS1 lacks one \qty{+2.0}{\volt} scan.}
+\end{table}
+
+\textbf{Current offset.} The amplifier offset is the median current of the \qty{0}{\volt} scans of each dataset
+($-20.8$, $-19.7$, $-19.7$, $-19.3$\,pA for DS1--DS4) and is subtracted. It is stable within \qty{\pm1}{\pico\ampere}
+over \qty{3.5}{\hour} and equal for trace and retrace.
+
+\section{Drift correction (\texttt{drift.py})}
+All frame positions are solved together by weighted least squares (a pose graph). Three kinds of rows enter:
+\begin{itemize}\setlength\itemsep{0pt}
+\item absolute matches of each frame to a reference image (built from the best-aligned, highest-contrast frames);
+\item relative matches between frames 1 and 2 apart; in area B also matches on the atomic lattice
+  (band-pass at the MoS$_2$ (10$\bar1$0) spacing, \qty{0.274}{\nano\metre});
+\item a smoothness prior on the second time difference of the position.
+\end{itemize}
+Matching uses the absolute horizontal gradient of the smoothed current with each scan line scaled by its own
+spread. Line offsets and line gains cancel in this feature, and a defect matches whether it appears bright or dark.
+Peaks are searched only near the current estimate; matches with residuals above $4\sigma$ are dropped.
+
+In area A, 65 frames (\qty{-1.6}{} to \qty{-0.6}{\volt} and near \qty{-2}{\volt}) have no match: neither the current
+nor the height, deflection or Z sensor channels show any feature there (frame-to-frame correlation 0.02--0.1, against
+0.87 at visible biases). The drift in these frames rests on the prior. Its strength is chosen by cross-validation:
+all matches touching a block of 20 matched frames are removed and predicted from the rest (grid
+\qtyrange{0.003}{3}{\nano\metre\per\minute\squared}; optimum \qty{0.1}{\nano\metre\per\minute\squared} in both areas).
+The per-frame $1\sigma$ comes from the least-squares covariance, scaled by the cross-validated error. For each stretch
+without matches, a block of the same length is also cut out of matched frames and its held-out error is added in
+quadrature (Section~\ref{s:sim}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Area & Drift span ($y$, $x$) & Frames without match & $1\sigma$ median & $1\sigma$ max\\\midrule
+A & \qty{6.0}{}, \qty{5.3}{\nano\metre} & 65 of 163 & \qty{0.08}{\nano\metre} & \qty{0.20}{\nano\metre}\\
+B & \qty{2.9}{}, \qty{1.4}{\nano\metre} & 4 of 164 & \qty{0.09}{\nano\metre} & \qty{0.17}{\nano\metre}\\\bottomrule
+\end{tabular}
+\caption{Drift per axis. The error of a defect position, which is a difference of two frame positions, is up to
+$\sqrt2$ times larger: \qty{0.28}{\nano\metre} in A.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{drift_A.png}
+\caption{Drift of area A. Top and middle: absolute matches (dots), pose-graph solution (line) and $\pm1\sigma$ band.
+Bottom: number of matches per frame; the gaps are the frames in which no defect is visible. The step at frame 80 is
+the pause between the two sweeps (\qty{1.6}{\minute}); three matches span it, and the step of \qty{0.63}{\nano\metre}
+is kept.}
+\end{figure}
+
+\section{Detection and tracking (\texttt{track.py})}
+Each frame becomes a signed $z$-map: the mean of trace and retrace, line-flattened with features masked, smoothed
+with a Gaussian of \qty{0.8}{\nano\metre}, and divided by the noise of the same filter applied to half the
+trace--retrace difference. The maps are aligned. The detection score of a pixel is the largest mean $|z|$ over
+sliding windows of two biases (four scans), so a defect counts whatever its sign and bias range. A defect is a score
+peak above the median by six robust standard deviations, present in at least two windows, compact (aspect ratio
+$\le2.5$), and separated from a stronger peak by a saddle. No positions or biases are given. The radius is the
+half-width of the radial profile of the mean $|z|$.
+
+Area A gives D0 and D1 (scores 120 and 50, median 6; radii \qty{3.0}{} and \qty{2.4}{\nano\metre}). In area B one
+defect fills most of the \qty{10}{\nano\metre} field, so the robust threshold has no defect-free reference; a
+Gaussian plus plane is fitted per bias window instead (half-width \qty{3.0}{\nano\metre}).
+
+Each defect is followed at its drift-predicted position in every frame. Where it is visible ($|z|\ge3$) the local
+extremum confirms the position. Every bias carries flags: \emph{hidden}, \emph{position not confirmed},
+\emph{outside frame} and \emph{contrast below twice its error}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{detect_A.png}
+\caption{Detection in area A. Left: detection score; circles mark the half-width radius (solid) and the outer
+edge of the background annulus (dotted). Middle: aligned $z$-map at \qty{-1.9}{\volt}. Right: visibility $z$ at the
+two defect centres against bias; in the grey band ($|z|<3$) the defects are hidden.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{detect_B.png}
+\caption{Detection in area B (\qty{10}{\nano\metre} field). One defect fills most of the frame; the white band in
+the score map is the part of the field not covered by all frames after alignment.}
+\end{figure}
+
+\section{I--V curves and error bars (\texttt{track.py}, \texttt{spectro.py})}
+The defect current is the mean in a disk of the half-width radius; the local background is an annulus from 1.5 to
+2.5 radii with other defects masked; trace and retrace are kept separate. Because trace and retrace share line
+noise, one scan is one sample, giving about four samples per bias (two repeats, two sweeps).
+
+The tip changes during the series: at \qty{+1}{\volt} the two sweeps differ by up to a factor of six in current. Such
+changes multiply defect and background currents alike, so the ratio $\rho=I_\mathrm{def}/I_\mathrm{bg}$ is formed
+within each scan and averaged afterwards. Errors come from a bootstrap over the scans of each bias, scaled by
+$\sqrt{n/(n-1)}$. From $\rho$ follow the difference in normalised conductance $V\,\mathrm{d}\ln\rho/\mathrm{d}V$ and
+the bias shift $\Delta V=-\ln\rho/(\mathrm{d}\ln|I_\mathrm{bg}|/\mathrm{d}V)$. Derivatives use a 5-point
+Savitzky--Golay filter. A texture term from 80 defect-free positions is added to the error of $\ln\rho$
+(Section~\ref{s:sim}); in area A it is at most 0.003 at reverse and 0.04 at forward bias.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{iv_A.png}
+\caption{I--V of D0 (top) and D1 (bottom) in area A. Columns: defect and background current per sweep; their
+difference (grey: hidden, red: position not confirmed); $\mathrm{d}I/\mathrm{d}V$; relative contrast per scan with
+mean and error.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{spectro_A.png}
+\caption{Spectroscopy of D0 (top) and D1 (bottom). Columns: $\mathrm{d}I/\mathrm{d}V$ of defect and background;
+normalised conductance $(\mathrm{d}I/\mathrm{d}V)/(I/V)$; $\ln\rho$ and the difference in normalised conductance;
+bias shift $\Delta V$. Green bands: defect current above background at $\ge2\sigma$.}
+\end{figure}
+
+\section{Pixel-spectrum map and halo (\texttt{spectro.py})}
+Without using any position, the 41-bias $z$-spectrum of every pixel is compressed with $\mathrm{arcsinh}$, reduced
+by principal components and clustered with $k$-means; $k$ is chosen by the silhouette score. In area A, $k=3$: one
+class (\qty{13}{\percent} of the area) contains both detected disks, the other two split the background along a slow
+current gradient. The forward onset bias is the bias at which the current reaches \qty{100}{\pico\ampere}; at the
+defect cores it is higher by \qty{0.19}{\volt} (D0) and \qty{0.30}{\volt} (D1). Radial profiles against the far field
+(at least six radii from every defect) show that the current returns to within \qty{5}{\percent} of the far field
+only at \qty{16}{\nano\metre} (D0) and \qty{10}{\nano\metre} (D1).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{pixelmap_A.png}
+\caption{Pixel-spectrum map of area A. From left: $k$-means classes (circles: detected disks, overlaid afterwards);
+class-mean spectra; first two principal components; forward onset bias; radial current profile against the far
+field for three bias bands.}
+\end{figure}
+
+\section{Diode reading of the forward bias (\texttt{diode.py})}
+Per sweep and region, $V=n\,kT\ln(I/I_0)+R_\mathrm{s}I$ is fitted between \qty{0.3}{} and \qty{1.9}{\volt}
+($T=\qty{295}{\kelvin}$ assumed). The ideality factor $n$ is 6.0--6.4 in the down sweep and 9.9--10.5 in the up
+sweep, the same for defect and background; it is set by the tip--sample contact. In the up sweep $R_\mathrm{s}$
+comes out negative, so absolute diode parameters are not reported. The defect/background ratio in the exponential
+window \qtyrange{0.5}{1.2}{\volt} gives an apparent barrier difference $\Delta\Phi=-kT\ln\rho$:
+\qty{12.7}{} (D0) and \qty{21.0}{\milli\electronvolt} (D1) against the annulus, \qty{23.8}{} and
+\qty{29.2}{\milli\electronvolt} against the far field, \qty{12.1}{\milli\electronvolt} for the defect of area B.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{diode_A.png}
+\caption{Diode fits in area A. Left: forward I--V with fits per sweep and region. Middle: $\ln\rho$ per scan and the
+fit in the exponential window (grey). Right: ideality factor (solid) and series resistance (hatched) per sweep and
+region.}
+\end{figure}
+
+\section{Robustness and consistency checks (\texttt{checks.py})}
+\textbf{Detection settings.} Over 48 settings (smoothing \qtyrange{0.5}{1.6}{\nano\metre}, threshold 4--12,
+window 2--8 frames), D0 is found in all 48. D1 is found at every threshold up to 6 and in half of the settings above.
+False peaks appear only at threshold 4. All six frame subsets (each sweep, each polarity, odd or even frames) give
+the same two defects.
+
+\textbf{Area B against area A.} The ratio curve of B's defect correlates with D0 at 0.955 with scale 1.07, but
+identity is rejected ($p=0.019$); against D1 the scale is 0.63. The \qty{10}{\nano\metre} field lies inside a halo,
+so its contrasts are too small, and the defect cannot be linked to D0 or D1.
+
+\textbf{Drift step at the pause.} Between the two sweeps of area A the scan paused for \qty{1.6}{\minute}. Cutting the
+smoothness prior there moves positions by at most \qty{0.23}{\nano\metre} (median \qty{0.03}{\nano\metre}) and does
+not change the cross-validated error (0.121 against \qty{0.122}{\nano\metre}); the default is kept.
+
+\textbf{Edge of the sweep.} Towards \qty{-2}{\volt}, $\ln\rho$ of D0 grows by 0.029, 0.045, 0.061 and 0.081 per
+\qty{0.1}{\volt} step. The curvature at \qty{-1.9}{\volt} ($+0.02\pm0.11$ for D0, $+0.02\pm0.04$ for D1) does not
+distinguish a peak from an onset.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{checks.png}
+\caption{Left: defects found in area A per detection setting (dark green: exactly D0 and D1 for all window lengths;
+labels give the numbers found). Middle: $\ln\rho$ of B's defect against D0 and D1. Right: forward-bias radial
+profiles within the area that B's field covers.}
+\end{figure}
+
+\section{Test against simulated ground truth (\texttt{synth.py}, \texttt{window\_search.py})}\label{s:sim}
+Five simulated series in the format of area A (164 frames, two sweeps with a pause) were run through the
+workflow with default parameters. The current is
+$I=\text{offset}+\text{gain}\cdot I_\mathrm{bg}(V)\exp\!\big(\sum_k A_k(V)\,g_k\big)+\text{noise}$, with $g_k$ a
+Gaussian and $A_k(V)$ the peak $\ln\rho$ of defect $k$. The gain combines frame gain, line gain (correlated along the
+slow axis), a static sample texture and a \qty{3}{\percent} plane; pixel noise, line noise and texture are set to the
+levels measured in area A. Drift is linear plus a random walk plus a step at the pause. Five defects are planted:
+T1 like the real ones, T2 brighter at both polarities, T3 small and forward-only, T4 visible only near
+\qty{-0.5}{\volt}, T5 faint ($-\qty{5}{\percent}$).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{0.32\linewidth}p{0.6\linewidth}@{}}\toprule
+Test & Result over five series\\\midrule
+Strong defects T1--T3 & found 5 of 5 times, position within \qty{0.35}{\nano\metre}, no false detection\\
+Ratio curves & rms error 0.016--0.026 in $\ln\rho$; right sign at 405 of 414 bias points with true contrast, wrong at none\\
+T4 (only near \qty{-0.5}{\volt}) & missed by the default detection; found 5 of 5 times by the search with a threshold per bias window\\
+T5 (\qty{-5}{\percent}) & missed by both searches\\
+Drift & error 0.10--\qty{0.21}{\nano\metre} in frames with a match, 0.33--\qty{0.75}{\nano\metre} without; error over estimate there 1.0--3.1, after the held-out gap term 0.8--1.3\\
+Error bars of $\ln\rho$ & error over estimate: median 1.8 from the scan bootstrap alone, 1.3 with the texture term\\\bottomrule
+\end{tabular}
+\caption{Scores of the workflow against the planted truth.}
+\end{table}
+
+The three fixes that followed (window search, texture term, held-out gap error) change no result of the real data
+except the drift error (maximum \qty{0.23}{} to \qty{0.28}{\nano\metre}); the window search finds no further defect in
+area A.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{synth.png}
+\caption{One simulated series. Top: a simulated frame, true and recovered drift, score map with planted (dashed) and
+detected (cyan) defects, $\ln\rho$ of T1. Middle: $\ln\rho$ of T2--T5 against the truth (black: true disk/annulus
+value, dotted: true peak value). Bottom: the three fixes: window search, drift error against its estimate, and the
+distribution of normalised errors of $\ln\rho$.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth]{window_search_A.png}
+\caption{Search with a threshold per bias window on the real area A. It returns D0 and D1 only.}
+\end{figure}
+
+\section{Transfer to a public KPFM series (\texttt{transfer/kpfm\_test.py})}
+No second open C-AFM bias series on a 2D material was found. The closest public set is a KPFM gate-bias series of a
+WSe$_2$ transistor (J.~Heath et al., Zenodo \href{https://doi.org/10.5281/zenodo.23608186}{10.5281/zenodo.23608186},
+CC BY-NC 4.0, sample E: 40 maps, $128\times64$ pixels, \qtyrange{-2.65}{2.75}{\volt} gate bias). Loading, alignment
+and the pixel-spectrum step carry over; registration uses the height channel, which has features in this sample.
+Drift is \qty{185}{} by \qty{202}{\nano\metre}, in three jumps between scan sessions. With five classes the class
+curves match the authors' values for WSe$_2$, graphene and gate to \qty{0.07}{}, \qty{0.03}{} and
+\qty{0.14}{\volt} rms. The number of classes was chosen knowing the authors' values (the silhouette prefers two),
+so this is a consistency check. The sample has no point defects; detection and I--V extraction are not tested by it.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{kpfm_transfer.png}
+\caption{Transfer test. From left: aligned median height; $k$-means classes of the per-pixel gate spectra; class-mean
+surface potential against gate bias with the authors' region values; drift from the height channel.}
+\end{figure}
+
+\section{Software and reproduction}
+Python 3.12 with numpy, scipy, scikit-image, scikit-learn, matplotlib and igor2 (versions in
+\texttt{requirements.txt}). \texttt{./run\_all.sh} downloads the 327 raw files (\qty{702}{\mega\byte}), packs them and
+runs every step, including the simulated series, in about \qty{9}{\minute} on four cores. A run in a clean clone
+reproduced all result files exactly. Code, analysis and text were produced with AI assistance (Claude, Anthropic)
+under the team's direction.
+
+\textbf{Data.} K.~Sutherland (UC Merced), challenge 1.24 of the ML for Microscopy Hackathon 3,
+
+\url{https://github.com/KalininGroup/2026_ML_for_Microscopy}.
+\end{document}
