@@ -19,8 +19,7 @@ for g in A B; do
   step "5/6 second search, threshold per bias window, area $g"; "$PY" window_search.py "$g"
 done
 step "5/6 spectroscopy, area A, far-field background"; "$PY" spectro.py A far
-step "6/6 dashboard tables, checks and summary figure"
-"$PY" export_dashboard.py
+step "6/6 checks, simulated tests and summary figure"
 "$PY" drift.py A cut; "$PY" drift.py B cut   # test variant for checks.py: prior cut at the pause between sweeps
 "$PY" checks.py
 "$PY" diode.py A; "$PY" diode.py B
