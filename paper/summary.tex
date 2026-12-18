@@ -169,11 +169,12 @@ run through the unchanged workflow. Three strong defects were always found, none
 the real area A); error bars ignored static texture (now measured; negligible in the real data); and the drift
 error without a visible feature was too small (now measured on held-out gaps). A $-5\,\%$ defect is still missed.
 
-\section{What we claim, and what we do not}
-\textbf{We claim:} a reproducible workflow from raw files to per-defect I--V curves with per-bias flags, tested
-against simulated ground truth; a defect/background ratio insensitive to tip changes; and that the perturbed area
-is several times larger than the visible defect.
-\textbf{We do not claim:} an in-gap state, or the absence of weaker defects. The excess below \qty{-1.7}{\volt} is at the sweep edge. Nor do we claim a defect type, or that the defect in area B is one of those in A.
+\section{Limitations}
+Three defects are too few to define defect types or train a classifier. The sweep stops at \qty{-2}{\volt}, so
+the excess below \qty{-1.7}{\volt} could be the flank of a peak or the onset of conduction; a wider sweep would
+decide it. In simulation, defects weaker than about \qty{5}{\percent} are missed and the error bars remain about
+1.3 times too small. The \qty{10}{\nano\metre} area B lies inside a defect's halo, so its contrasts are
+underestimated and it cannot be linked to the defects of area A.
 
 \textbf{Reproduce.} \texttt{./run\_all.sh} downloads the raw files and regenerates every result.
 \textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude) under the team's

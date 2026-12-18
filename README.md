@@ -44,9 +44,11 @@ covers the true error in frames without a match, and the error bars of ln ρ inc
 | drift | error 0.10–0.21 nm with a visible feature, 0.33–0.75 nm without; error / estimate there 0.8–1.3 |
 | error bars of ln ρ | error / estimate 0.9–2.6 (median 1.3) with the texture term |
 
-**Not claimed:** an in-gap state (the excess below −1.7 V lies at the edge of the sweep), that the
-areas hold no defect weaker than about 6 σ of a bias window (a −5 % defect is missed in simulation), a defect
-type or classifier (three defects), or that the defect of the small area is one of the other two.
+**Limitations:** three defects are too few for defect types or a classifier. The sweep stops at
+−2 V, so the excess below −1.7 V could be the flank of a peak or the onset of conduction. In
+simulation, defects weaker than about 5 % are missed and the error bars remain about 1.3 times too
+small. The 10 nm area B lies inside a defect's halo, so its contrasts are underestimated and it
+cannot be linked to the defects of area A.
 
 **Where to look:** per-defect numbers in `results/defects_*.json` and `results/spectro_*.json`,
 figures in `figs/`, checks of robustness in `results/checks.json`, test against simulated ground
