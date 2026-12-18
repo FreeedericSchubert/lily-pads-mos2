@@ -1,4 +1,4 @@
-# Defect states in MoS₂ by C-AFM: drift correction, defect tracking, I–V
+# Lily Pads on MoS₂: finding defects and the halo around them in a C-AFM bias series
 
 ML for Microscopy Hackathon 3, challenge 1.24 (data: K. Sutherland, UC Merced).
 *AI-assisted (Claude); numbers come from the files in `results/`.*
