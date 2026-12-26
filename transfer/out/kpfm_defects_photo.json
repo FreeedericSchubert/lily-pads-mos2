@@ -1,0 +1,64 @@
+{
+ "source": "doi:10.5281/zenodo.15235592 fig02b, photo",
+ "axis": "frame number (time) [-]",
+ "registered_on": "height",
+ "n_frames": 21,
+ "shape": [
+  128,
+  512
+ ],
+ "pixel_nm": 9.8,
+ "params": {
+  "MED_NM": 420,
+  "SMOOTH_NM": 37,
+  "MIN_SEP_NM": 140,
+  "px_scales": {
+   "med": 45,
+   "sm": 3.7888,
+   "sep": 14
+  },
+  "Z_DET": 6.0,
+  "MIN_WINDOWS": 2,
+  "MAX_ASPECT": 2.5,
+  "Z_VIS": 3.0,
+  "WIN": 4,
+  "EDGE_Q": 80,
+  "EDGE_FRAC": 0.5
+ },
+ "threshold": 2.97,
+ "height_null_sigma_nm": 0.99,
+ "n_peaks": 4,
+ "n_after_merge": 2,
+ "candidates": [
+  {
+   "yx": [
+    120,
+    8
+   ],
+   "score": 44.4,
+   "windows": 9,
+   "aspect": 5.67,
+   "kept": false
+  },
+  {
+   "yx": [
+    103,
+    501
+   ],
+   "score": 33.5,
+   "windows": 9,
+   "aspect": 5.47,
+   "kept": false
+  }
+ ],
+ "defects": [],
+ "light_frames": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17
+ ]
+}

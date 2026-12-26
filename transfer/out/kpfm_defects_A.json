@@ -1,0 +1,32 @@
+{
+ "source": "doi:10.5281/zenodo.23608186, sample A",
+ "n_frames": 28,
+ "shape": [
+  256,
+  256
+ ],
+ "pixel_nm": 7.8,
+ "params": {
+  "MED_NM": 420,
+  "SMOOTH_NM": 37,
+  "MIN_SEP_NM": 140,
+  "px_scales": {
+   "med": 55,
+   "sm": 4.736,
+   "sep": 18
+  },
+  "Z_DET": 6.0,
+  "MIN_WINDOWS": 2,
+  "MAX_ASPECT": 2.5,
+  "Z_VIS": 3.0,
+  "WIN": 4,
+  "EDGE_Q": 80,
+  "EDGE_FRAC": 0.5
+ },
+ "threshold": 4.46,
+ "height_null_sigma_nm": 1.1,
+ "n_peaks": 0,
+ "n_after_merge": 0,
+ "candidates": [],
+ "defects": []
+}

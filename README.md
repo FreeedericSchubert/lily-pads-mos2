@@ -3,6 +3,10 @@
 ML for Microscopy Hackathon 3, challenge 1.24 (data: K. Sutherland, UC Merced).
 *AI-assisted (Claude); numbers come from the files in `results/`.*
 
+**This branch adds work done after the hackathon (Dec 21–22):** the defect pipeline adapted to KPFM and run on more public data
+([Transfer test](#transfer-test-on-another-bias-series-dataset-transferkpfm_testpy-transferout)), and an analysis of the reverse-bias edge ([Open](#open)).
+The submitted version is on [`main`](https://github.com/FreeedericSchubert/lily-pads-mos2/tree/main); the summary and the supporting information are unchanged.
+
 **Summary (2 pages): [paper/summary.pdf](paper/summary.pdf)** · supporting information (methods, all figures): [paper/si.pdf](paper/si.pdf) · run everything: `./run_all.sh`
 
 ![summary figure](paper/summary_fig.png)
@@ -18,9 +22,9 @@ error bars for every defect and its background, without prior defect positions o
 | I–V contrast | defect/background ratio formed per scan, independent of tip changes (panel d) |
 | Forward bias | defect carries 35–69 % less current than the undisturbed surface; apparent barrier 13–29 meV higher, same ideality |
 | Plateau, −1.5 … −0.8 V | no contrast at all; defects flagged as hidden |
-| Below −1.7 V | the only range with more current at the defect: candidate for defect-assisted conduction |
+| Below −1.7 V | the only range with more current at the defect; explained by a constant factor on the local turn-on (×1.6 for D0), no separate defect channel needed (`reverse_edge.py`) |
 | Halo | each defect disturbs the current out to 10–16 nm, five times its visible radius |
-| Transfer | alignment and pixel clustering reproduce published curves on a public KPFM gate-bias series (panel f) |
+| Transfer | on a public KPFM gate-bias series: alignment and pixel clustering reproduce published curves (panel f); the defect pipeline (detection, tracking, flags, per-spot contrast curves) runs with KPFM-specific background handling and finds 13 spots, 9 off region edges (`transfer/kpfm_defects.py`); also run on 3 more samples of that record and on two other public KPFM sets (`transfer/kpfm_more.py`): it finds real spots where they are visible and nothing on a light–dark series without local spots, but 50 µm device maps (98 nm px, 3 biases) give mostly texture |
 | Ground truth | on simulated series with planted defects (`synth.py`): 3 of 5 found in 5 of 5 runs, no false detection, ratio curves right to 0.02 in ln ρ. A second search with a threshold per bias window also finds the planted reverse-bias-only defect (5 of 5); on the real data it finds no further defect. A faint defect (−5 %) is missed |
 
 **Tested against known truth.** The real data have no ground truth, so the workflow was also run
@@ -204,7 +208,8 @@ is in terms of ρ = I_def/I_bg (ρ > 1: more current at the defect, for either p
 
   Excess normalised conductance at the defect at −2 V: +1.8 ± 0.9 (D0), +0.9 ± 0.4 (D1),
   +0.3 ± 0.2 (B). **Candidate range for defect-state-assisted conduction: sample bias ≲ −1.7 V**,
-  where the reverse current leaves its plateau earlier at the defect. The range ends at the edge
+  where the reverse current leaves its plateau earlier at the defect. (Update Dec 22: a constant
+  factor on the background's own turn-on explains it, see Open.) The range ends at the edge
   of the sweep, so no peak position can be given. This is a conduction signature, not proof of an
   in-gap state (no dI/dV peak inside a flat gap is resolved).
 - **Plateau, −1.5 … −0.8 V:** ρ = 1 within 0.2–0.6 % for all defects, at −30 … −36 pA. A current
@@ -340,13 +345,13 @@ potential at gate biases −2.65 … +2.75 V, bias in the same note field (`Surf
 ```
 curl -L -o Data.zip "https://zenodo.org/records/23608186/files/Data.zip?download=1" && unzip Data.zip
 python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/SampleE" "<Data>/data used in graphs.xlsx" transfer/out
+python -I transfer/kpfm_defects.py "<Data>/AFM files with metadata for Fig3c/SampleE" transfer/out
 ```
 - **Reused:** loading by bias from the note field, alignment of all frames, per-pixel bias spectra →
   PCA → k-means (step e of `spectro.py`), signal-vs-bias curve per region.
 - **Changed:** frames are registered on the height channel (phase correlation), which has features
-  here; in the C-AFM data it has none. Only a retrace pass exists, so the trace/retrace z-map and
-  the defect detection of `track.py` do not apply, and the sample has no point defects. Detection
-  and I–V extraction are therefore **not** tested by this set.
+  here; in the C-AFM data it has none. Only a retrace pass exists, so the trace/retrace z-map of
+  `track.py` does not apply; the defect step is adapted in `kpfm_defects.py` (below).
 - **Alignment:** drift 185 nm (y) × 202 nm (x) over the series, in three jumps between scan
   sessions; correlation of the height with the median image rises from 0.85 to 0.94.
 - **Regions vs the authors' values** (their sheet lists the potential of WSe₂, graphene contact and
@@ -363,6 +368,62 @@ python -I transfer/kpfm_test.py "<Data>/AFM files with metadata for Fig3c/Sample
   k = 5 and the class-to-region assignment were chosen with the reference in hand, so this is a
   consistency check, not a blind result. The bias in the file notes differs from the listed gate
   bias by up to 0.4 V in the second block of files (the authors apply a shift there).
+
+### Defect pipeline on the KPFM series (`transfer/kpfm_defects.py`; transfer/out/kpfm_defects_E.*)
+Sample E has round local spots (~0.2 µm) in the surface potential whose contrast changes with the gate.
+- **Reused from `track.py` unchanged:** sliding gate-window score (max of mean |z| over 4-frame
+  windows), threshold median + 6 robust σ, saddle merge, persistence (≥ 2 windows) and compactness
+  (aspect ≤ 2.5), half-width radius, per-frame visibility z with the *hidden* flag (|z| < 3),
+  local refinement with the *untracked* flag (> r/2 off the drift prediction), disk vs annulus,
+  error = max(scan-to-scan SEM, spatial null / √n).
+- **Changed for KPFM:** one pass only, so z is in units of the frame's own robust spread; the large
+  region steps (WSe₂ / graphene / gate area) are removed with a 9 px median filter before smoothing
+  and the annulus background is a median; spatial-null spots avoid region edges; the contrast is
+  ΔV = V_spot − V_bg in volts (a relative contrast has no meaning for a potential, whose zero is
+  arbitrary). Spots whose annulus is more than half edge pixels are flagged *on region edge*: their ΔV
+  mixes two regions.
+- **Result:** 19 peaks → 18 after merging → **13 spots** (5 rejected as streaks or one-window
+  peaks); 4 on region edges. Refinement stays ≤ 1.1 px (limit 1.5 px), so no spot is untracked;
+  every spot is *hidden* in 12–20 of 34 gate values, most often near −1 V where its potential
+  crosses that of its surroundings.
+- **Independent check with the height** (not used for detection; spread of the same band-pass
+  height statistic over the field 0.42 nm): the four spots on the WSe₂ area (D8, D9, D11, D12;
+  background slope 0.12–0.27, authors 0.17) are bumps of +4.7…+7.2 nm (11–17σ), and their potential
+  barely follows the gate (spot slope −0.05…+0.12): ΔV/ΔV_gate = −0.15…−0.18 ± 0.02. The spots on the gate area
+  follow it less than their surroundings (−0.16 … −0.35), the two on graphene more (+0.10, +0.13),
+  with height dips of ~1 nm. Slope errors are scaled by the scatter, which is dominated by the
+  session offsets that shift all spots together (gate > 1.9 V).
+- **Limits:** spot radius is 2 px (94 nm), so the contrast is averaged over few pixels; no ground
+  truth for the spots; what the bumps are (bubbles, residue) is not established here.
+
+### More public KPFM data (`transfer/kpfm_more.py`; transfer/out/kpfm_defects_{A,B,C,photo,dev_*}.*)
+Same code and parameters (length scales in nm, converted per dataset); frames that are not square
+in nm per pixel are block-averaged. Without a height channel the frames are registered on the
+gradient of the potential, and a frame whose shift exceeds 20 % of the frame is dropped (one D2 map).
+```
+# Heath et al., same record, Fig. 3b samples A, B, C
+python -I transfer/kpfm_defects.py "<Data>/AFM files with metadata for Fig3b/SampleB" transfer/out B
+# Zenodo 15235592 (CC BY 4.0): Bruker .spm photo-KPFM series; Zenodo 23797502 (CC BY 4.0): MoS2 device maps
+python -I transfer/kpfm_more.py <15235592>/raw_data_fig02b/raw_data_fig02b <23797502> transfer/out
+```
+| data | frames, pixel | result |
+|---|---|---|
+| Heath A (WSe₂ FET, gate series) | 28, 7.8 nm | 0 peaks above threshold: no spots |
+| Heath B | 15 usable (others lack a channel or have another size), 23 nm | 2 spots: one on a region edge, one (B-D1) with ΔV −0.13 → +0.10 V over the gate, resolved in 5 of 15 |
+| Heath C | 19 → 32 × 32 px, 62 nm | 2 spots, both height bumps (+2.6, +1.5 nm), resolved 14/16 and 12/16; C-D0 ΔV +0.23 V at −2 V, ≈ 0 at −0.5 V, +0.47 V at +0.2 V (same V-shape as the Fig. 3b curves) |
+| [15235592](https://doi.org/10.5281/zenodo.15235592), photoelectrode, dark–light–dark, 21 frames of 128 × 512 | 21, 9.8 nm | 0 spots (2 frame-edge streaks rejected). The light shift is global: 5th-percentile potential −0.24 V (dark) → −0.65 V (light) → −0.31 V, the same course as the authors' four ROIs (−0.20…−0.23 → −0.55…−0.63 V), which checks the loader and scale |
+| [23797502](https://doi.org/10.5281/zenodo.23797502), MoS₂ devices O1 / D1 / D2, 50 µm maps | 8–10, 98 nm, 3 biases | 17 / 258 / 10 spots, mostly in grainy flake areas and at electrode edges |
+
+- **Repeat test on the device maps.** Each has ≥ 4 maps at 0 V. A spot that is real keeps the sign
+  of its z in all of them (chance 0.125): O1 0.29, D2 0.20, D1 0.63. Visible (|z| ≥ 3) in all 0 V
+  maps: 0, 2 and 58 spots. So O1 and D2 are noise-level detections. D1 has reproducible structure,
+  but it is a 1–3 px granular texture over the flake with |ΔV| ≈ 0.02 V, not isolated defects. At
+  98 nm pixels and 3 bias values the score threshold (median + 6σ of a few frames) is too low; a
+  minimum frame count or a split-half test would be needed before calling spots here.
+- **Not used:** Zenodo 17474142 (MoS₂ nanotubes, Omicron `.mtrx`) has only 3 single Kelvin frames
+  (initial / injection / next day); 19588748 and 24541499 (~2 GB each) were not downloaded.
+- **Caveat:** C's height statistic has a robust σ of 0.03 nm because most of the field is flat
+  and identical; σ-multiples of its bumps are therefore not quoted.
 
 ## Test against ground truth: simulated series (`synth.py`; figs/synth.png, results/synth.json)
 The real data have no ground truth, so every check above is internal consistency. `synth.py` renders
@@ -421,10 +482,32 @@ halo. The defects that are found are found because they are strong; the test say
 real defects of unknown shape.
 
 ## Open
-- **Peak or onset below −1.7 V: not decidable from this sweep** (`checks.py`, part 5). In area A
-  the excess keeps growing up to the last point: ln ρ rises by 0.029, 0.045, 0.061, 0.081 per
-  0.1 V step towards −2.0 V for D0 (e-folding bias 0.15–0.21 V for both defects), with no sign of a
-  turnover. The curvature at −1.9 V is not significant (+0.02 ± 0.11 for D0, +0.02 ± 0.04 for D1),
-  so neither "still accelerating" nor "levelling off" can be claimed. In area B the last step is
-  slightly negative (curvature −0.05 ± 0.04, 1.1 σ). Settling this needs data: a sweep extended to
-  about −2.5 V. This is a request to the data owners, not something the analysis can supply.
+- **Peak or onset below −1.7 V: mostly answered (Dec 22, `reverse_edge.py`; figs/reverse_edge.png).**
+  ln ρ (`checks.py`, part 5) could not decide it, partly because it is diluted by the position-independent
+  plateau current. Regressing I_def on I_bg scan by scan (−1.5 … −2.0 V, free offset per sweep)
+  removes the plateau without having to know it:
+
+  | defect (annulus) | factor k, first sweep | second sweep | curvature z, both sweeps |
+  |---|---|---|---|
+  | A D0 | 1.55 ± 0.06 | 1.59 ± 0.04 | +0.7 |
+  | A D1 | 1.21 ± 0.05 | 1.26 ± 0.04 | +1.6 |
+  | B D0 | 1.16 ± 0.03 | 1.24 ± 0.04 | −1.1 |
+
+  - **A constant factor describes the excess**: the defect multiplies the local reverse turn-on; an
+    onset of its own is not needed. At 160 defect-free disks k = 1.00 ± 0.03 and 95 % have |z| < 1.7.
+  - **No dI/dV peak inside the sweep in area A**: the excess current grows fastest in the last
+    0.1 V step, in both sweeps and for both defects. In B one sweep of two shows a drop (−1.8 pA).
+  - **Power** (injected into D0): an own onset at −1.85 V or beyond is found in ≥ 94 % of the
+    trials, one at −1.75 V in 14 %; a peak of the factor k (σ 0.1 V) at −1.8 V in 99 %, at −1.7 V
+    in 61 %, at −1.9 V in 1 % (blind spot).
+  - **Against it:** the first sweep of A alone has positive curvature (t = +2.4 and +2.3, 9 dof),
+    not reproduced in the second; with the far-field background it is stronger (z = +2.8 and +2.1
+    combined), but there is no null test for that background.
+  - Consequence: the excess is not evidence for a defect level. A bias shift of the turn-on by
+    0.05–0.07 V (D0) gives the same factor, and has the sign of the forward shift (reverse
+    earlier, forward later), as for a negatively charged defect. Interpretation, not shown.
+  - **Still open: a level beyond −2.0 V.** Needs data. Files MoS2_0188–0480 of the same session,
+    recorded between the shared areas A and B, are not in the public set; ask whether they hold
+    lower biases. Otherwise a sweep to −2.5 V in 0.05 V steps (extrapolated 0.5–9 nA at the
+    defect), with −1.5 V scans in between to monitor the tip: the current at −2.0 V rose by a
+    third between the two sweeps of A.
